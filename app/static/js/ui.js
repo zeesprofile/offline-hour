@@ -15,11 +15,11 @@ window.OfflineHourUI = (function () {
       });
     }
 
-    // Highlight matching navigation link by filename during Step 3 static preview
-    const currentFile = window.location.pathname.split("/").pop() || "index.html";
+    // Highlight matching navigation link by Flask route path
+    const currentPath = window.location.pathname;
     document.querySelectorAll(".nav-link").forEach((link) => {
-      const href = (link.getAttribute("href") || "").split("/").pop();
-      if (href && href === currentFile) {
+      const href = link.getAttribute("href") || "";
+      if (href && href === currentPath) {
         link.classList.add("is-active");
       }
     });

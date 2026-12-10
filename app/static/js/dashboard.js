@@ -44,7 +44,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("dash-featured-title").textContent = featured.title;
     document.getElementById("dash-featured-desc").textContent = featured.description;
     document.getElementById("dash-featured-time").textContent = `~${featured.estimatedMinutes} min`;
-    document.getElementById("dash-featured-start").href = `timer.html?activityId=${featured.id}`;
+    document.getElementById("dash-featured-start").href = `/timer?activityId=${featured.id}`;
 
     // Daily challenge card
     const ch = state.dailyChallenge;

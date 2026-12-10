@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Offline Hour{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/logo.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/variables.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">
+</head>
+<body>
+  {% block banner %}
+  <div class="step-banner">
+    Step 4 Flask Server Connected — Routes &amp; templates active; SQLite persistence connects in Step 5.
+  </div>
+  {% endblock %}
+
+  {% block navbar %}
+  <header class="navbar">
+    <div class="container navbar__inner">
+      <a class="brand" href="{{ url_for('dashboard.index') }}">
+        <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="Offline Hour logo">
+        <span>Offline Hour</span>
+      </a>
+
+      <ul class="nav-links" aria-label="Main navigation">
+        <li><a class="nav-link {% if request.endpoint == 'dashboard.index' %}is-active{% endif %}" href="{{ url_for('dashboard.index') }}">Dashboard</a></li>
+        <li><a class="nav-link {% if request.endpoint == 'sessions.timer_page' %}is-active{% endif %}" href="{{ url_for('sessions.timer_page') }}">Timer</a></li>
+        <li><a class="nav-link {% if request.endpoint == 'activities.index' %}is-active{% endif %}" href="{{ url_for('activities.index') }}">Activities</a></li>
+        <li><a class="nav-link {% if request.endpoint == 'challenges.index' %}is-active{% endif %}" href="{{ url_for('challenges.index') }}">Challenges</a></li>
+        <li><a class="nav-link {% if request.endpoint == 'sessions.history_page' %}is-active{% endif %}" href="{{ url_for('sessions.history_page') }}">History</a></li>
+        <li><a class="nav-link {% if request.endpoint == 'stats.index' %}is-active{% endif %}" href="{{ url_for('stats.index') }}">Statistics</a></li>
+      </ul>
+
+      <div class="nav-actions nav-actions--desktop">
+        <span class="nav-user-pill">Alex Rivera</span>
+        <a class="btn btn-outline btn-sm" href="{{ url_for('auth.logout') }}">Log Out</a>
+      </div>
+
+      <button
+        type="button"
+        class="nav-toggle"
+        data-nav-toggle
+        aria-expanded="false"
+        aria-controls="mobile-nav"
+        aria-label="Toggle navigation menu"
+      >
+        ☰
+      </button>
+    </div>
+
+    <nav id="mobile-nav" class="nav-drawer" data-nav-drawer aria-label="Mobile navigation">
+      <a class="nav-link" href="{{ url_for('dashboard.index') }}">Dashboard</a>
+      <a class="nav-link" href="{{ url_for('sessions.timer_page') }}">Offline Timer</a>
+      <a class="nav-link" href="{{ url_for('activities.index') }}">Activity Library</a>
+      <a class="nav-link" href="{{ url_for('challenges.index') }}">Daily Challenges</a>
+      <a class="nav-link" href="{{ url_for('sessions.history_page') }}">Session History</a>
+      <a class="nav-link" href="{{ url_for('stats.index') }}">Progress Statistics</a>
+      <div class="nav-drawer__actions">
+        <span class="nav-user-pill">Alex Rivera</span>
+        <a class="btn btn-outline btn-sm" href="{{ url_for('auth.logout') }}">Log Out</a>
+      </div>
+    </nav>
+  </header>
+  {% endblock %}
+
+  <main class="main-content">
+    {% block flash_messages %}
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="container" style="margin-bottom: 1rem;">
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+    {% endblock %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  {% block modals %}{% endblock %}
+
+  {% block footer %}
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span>Offline Hour — Intentional screen-free focus for students.</span>
+      <div class="footer__links">
+        <a href="{{ url_for('dashboard.index') }}">Dashboard</a>
+        <a href="{{ url_for('sessions.timer_page') }}">Timer</a>
+        <a href="{{ url_for('activities.index') }}">Activities</a>
+        <a href="{{ url_for('challenges.index') }}">Challenges</a>
+        <a href="{{ url_for('stats.index') }}">Statistics</a>
+      </div>
+    </div>
+  </footer>
+  {% endblock %}
+
+  <script src="{{ url_for('static', filename='js/ui.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

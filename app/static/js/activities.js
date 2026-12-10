@@ -103,7 +103,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const startLink = document.createElement("a");
       startLink.className = "btn btn-primary btn-sm btn-block";
-      startLink.href = `timer.html?activityId=${act.id}`;
+      startLink.href = `/timer?activityId=${act.id}`;
       startLink.textContent = "Select & Start Timer";
 
       footer.appendChild(startLink);

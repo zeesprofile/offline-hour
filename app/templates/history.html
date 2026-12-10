@@ -1,113 +1,62 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Session History — Offline Hour</title>
-  <link rel="icon" type="image/svg+xml" href="../static/images/logo.svg">
-  <link rel="stylesheet" href="../static/css/variables.css">
-  <link rel="stylesheet" href="../static/css/base.css">
-  <link rel="stylesheet" href="../static/css/components.css">
-  <link rel="stylesheet" href="../static/css/pages.css">
-</head>
-<body>
-  <div class="step-banner">
-    Step 3 Frontend Preview — Displays sample sessions plus any sessions you complete in the preview Timer.
-  </div>
+{% extends "base.html" %}
 
-  <header class="navbar">
-    <div class="container navbar__inner">
-      <a class="brand" href="dashboard.html">
-        <img src="../static/images/logo.svg" alt="Offline Hour logo">
-        <span>Offline Hour</span>
-      </a>
+{% block title %}Session History — Offline Hour{% endblock %}
 
-      <ul class="nav-links" aria-label="Main navigation">
-        <li><a class="nav-link" href="dashboard.html">Dashboard</a></li>
-        <li><a class="nav-link" href="timer.html">Timer</a></li>
-        <li><a class="nav-link" href="activities.html">Activities</a></li>
-        <li><a class="nav-link" href="challenges.html">Challenges</a></li>
-        <li><a class="nav-link" href="history.html">History</a></li>
-        <li><a class="nav-link" href="stats.html">Statistics</a></li>
-      </ul>
-
-      <div class="nav-actions nav-actions--desktop">
-        <span class="nav-user-pill">Alex Rivera</span>
-        <a class="btn btn-outline btn-sm" href="index.html">Log Out</a>
+{% block content %}
+  <div class="container stack-md">
+    <section class="page-header" style="margin-bottom: 0.5rem;">
+      <div>
+        <h1 class="page-header__title">Session History</h1>
+        <p class="page-header__subtitle">Review your past offline blocks, timestamps, and reflection notes.</p>
       </div>
-
-      <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="Toggle navigation menu">☰</button>
-    </div>
-
-    <nav id="mobile-nav" class="nav-drawer" data-nav-drawer aria-label="Mobile navigation">
-      <a class="nav-link" href="dashboard.html">Dashboard</a>
-      <a class="nav-link" href="timer.html">Offline Timer</a>
-      <a class="nav-link" href="activities.html">Activity Library</a>
-      <a class="nav-link" href="challenges.html">Daily Challenges</a>
-      <a class="nav-link" href="history.html">Session History</a>
-      <a class="nav-link" href="stats.html">Progress Statistics</a>
-      <div class="nav-drawer__actions">
-        <span class="nav-user-pill">Alex Rivera</span>
-        <a class="btn btn-outline btn-sm" href="index.html">Log Out</a>
+      <div style="display: flex; gap: 0.5rem; align-items: center;">
+        <span id="history-summary-count" class="badge badge-neutral">6 sessions</span>
+        <span id="history-summary-time" class="badge badge-primary tabular-nums">2h 55m</span>
       </div>
-    </nav>
-  </header>
+    </section>
 
-  <main class="main-content">
-    <div class="container stack-md">
-      <section class="page-header" style="margin-bottom: 0.5rem;">
+    <!-- Filters -->
+    <section class="card">
+      <div class="toolbar" style="margin-bottom: 0;">
         <div>
-          <h1 class="page-header__title">Session History</h1>
-          <p class="page-header__subtitle">Review your past offline blocks, timestamps, and reflection notes.</p>
+          <label class="sr-only" for="history-search">Search session history</label>
+          <input id="history-search" type="search" class="form-input" placeholder="Search activity titles or notes...">
         </div>
-        <div style="display: flex; gap: 0.5rem; align-items: center;">
-          <span id="history-summary-count" class="badge badge-neutral">6 sessions</span>
-          <span id="history-summary-time" class="badge badge-primary tabular-nums">2h 55m</span>
+        <div>
+          <label class="sr-only" for="history-category-filter">Filter by category</label>
+          <select id="history-category-filter" class="form-select">
+            <option value="all">All categories</option>
+          </select>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <!-- Filters -->
-      <section class="card">
-        <div class="toolbar" style="margin-bottom: 0;">
-          <div>
-            <label class="sr-only" for="history-search">Search session history</label>
-            <input id="history-search" type="search" class="form-input" placeholder="Search activity titles or notes...">
-          </div>
-          <div>
-            <label class="sr-only" for="history-category-filter">Filter by category</label>
-            <select id="history-category-filter" class="form-select">
-              <option value="all">All categories</option>
-            </select>
-          </div>
-        </div>
-      </section>
+    <!-- Session Table -->
+    <section class="table-wrap" aria-label="Completed offline sessions">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Date &amp; Time</th>
+            <th>Activity</th>
+            <th>Category</th>
+            <th>Duration</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="history-table-body"></tbody>
+      </table>
+    </section>
 
-      <!-- Session Table -->
-      <section class="table-wrap" aria-label="Completed offline sessions">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Date &amp; Time</th>
-              <th>Activity</th>
-              <th>Category</th>
-              <th>Duration</th>
-              <th>Status</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody id="history-table-body"></tbody>
-        </table>
-      </section>
+    <section id="history-empty" class="empty-state" hidden>
+      <h3>No matching sessions found</h3>
+      <p class="text-sm">Try another search term or start a new session in the Offline Timer.</p>
+      <a class="btn btn-primary btn-sm" href="{{ url_for('sessions.timer_page') }}">Open Timer</a>
+    </section>
+  </div>
+{% endblock %}
 
-      <section id="history-empty" class="empty-state" hidden>
-        <h3>No matching sessions found</h3>
-        <p class="text-sm">Try another search term or start a new session in the Offline Timer.</p>
-        <a class="btn btn-primary btn-sm" href="timer.html">Open Timer</a>
-      </section>
-    </div>
-  </main>
-
-  <!-- Session Details Modal -->
+{% block modals %}
   <div id="session-detail-modal" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="detail-activity-title">
     <div class="modal stack-md">
       <div class="modal__header">
@@ -147,20 +96,9 @@
       </div>
     </div>
   </div>
+{% endblock %}
 
-  <footer class="footer">
-    <div class="container footer__inner">
-      <span>Offline Hour — Intentional screen-free focus for students.</span>
-      <div class="footer__links">
-        <a href="dashboard.html">Dashboard</a>
-        <a href="timer.html">Timer</a>
-        <a href="stats.html">Statistics</a>
-      </div>
-    </div>
-  </footer>
-
-  <script src="../static/js/sample-data.js"></script>
-  <script src="../static/js/ui.js"></script>
-  <script src="../static/js/history.js"></script>
-</body>
-</html>
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/sample-data.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/history.js') }}"></script>
+{% endblock %}

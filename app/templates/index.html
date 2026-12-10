@@ -1,37 +1,25 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Offline Hour — Spend Intentional Time Away From Your Phone</title>
-  <link rel="icon" type="image/svg+xml" href="../static/images/logo.svg">
-  <link rel="stylesheet" href="../static/css/variables.css">
-  <link rel="stylesheet" href="../static/css/base.css">
-  <link rel="stylesheet" href="../static/css/components.css">
-  <link rel="stylesheet" href="../static/css/pages.css">
-</head>
-<body>
-  <div class="step-banner">
-    Step 3 Frontend Preview — Interactive layout powered by sample data (Flask &amp; SQLite connect in Steps 4–5).
-  </div>
+{% extends "base.html" %}
 
+{% block title %}Offline Hour — Spend Intentional Time Away From Your Phone{% endblock %}
+
+{% block navbar %}
   <header class="navbar">
     <div class="container navbar__inner">
-      <a class="brand" href="index.html">
-        <img src="../static/images/logo.svg" alt="Offline Hour logo">
+      <a class="brand" href="{{ url_for('main.landing') }}">
+        <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="Offline Hour logo">
         <span>Offline Hour</span>
       </a>
 
       <ul class="nav-links" aria-label="Primary navigation">
         <li><a class="nav-link" href="#how-it-works">How It Works</a></li>
         <li><a class="nav-link" href="#features">Features</a></li>
-        <li><a class="nav-link" href="dashboard.html">Live Demo</a></li>
-        <li><a class="nav-link" href="activities.html">Activities</a></li>
+        <li><a class="nav-link" href="{{ url_for('dashboard.index') }}">Live Demo</a></li>
+        <li><a class="nav-link" href="{{ url_for('activities.index') }}">Activities</a></li>
       </ul>
 
       <div class="nav-actions nav-actions--desktop">
-        <a class="btn btn-outline btn-sm" href="login.html">Log In</a>
-        <a class="btn btn-primary btn-sm" href="register.html">Get Started</a>
+        <a class="btn btn-outline btn-sm" href="{{ url_for('auth.login_page') }}">Log In</a>
+        <a class="btn btn-primary btn-sm" href="{{ url_for('auth.register_page') }}">Get Started</a>
       </div>
 
       <button
@@ -49,140 +37,125 @@
     <nav id="mobile-nav" class="nav-drawer" data-nav-drawer aria-label="Mobile navigation">
       <a class="nav-link" href="#how-it-works">How It Works</a>
       <a class="nav-link" href="#features">Features</a>
-      <a class="nav-link" href="dashboard.html">Live Demo Dashboard</a>
-      <a class="nav-link" href="activities.html">Activity Library</a>
+      <a class="nav-link" href="{{ url_for('dashboard.index') }}">Live Demo Dashboard</a>
+      <a class="nav-link" href="{{ url_for('activities.index') }}">Activity Library</a>
       <div class="nav-drawer__actions">
-        <a class="btn btn-outline btn-sm" href="login.html">Log In</a>
-        <a class="btn btn-primary btn-sm" href="register.html">Get Started</a>
+        <a class="btn btn-outline btn-sm" href="{{ url_for('auth.login_page') }}">Log In</a>
+        <a class="btn btn-primary btn-sm" href="{{ url_for('auth.register_page') }}">Get Started</a>
       </div>
     </nav>
   </header>
+{% endblock %}
 
-  <main class="main-content">
-    <section class="hero">
-      <div class="container hero__grid">
-        <div>
-          <span class="hero__eyebrow">Built for Students · Digital Wellness</span>
-          <h1 class="hero__title">Put your phone down. Reclaim one focused hour today.</h1>
-          <p class="hero__lead">
-            Offline Hour helps you replace mindless scrolling with intentional offline activities—reading physical books,
-            sketching, exercising, or studying on paper—while tracking your daily streaks and progress.
-          </p>
-          <div class="hero__actions">
-            <a class="btn btn-primary btn-lg" href="register.html">Create Free Account</a>
-            <a class="btn btn-secondary btn-lg" href="dashboard.html">Explore Demo App</a>
-            <a class="btn btn-outline btn-lg" href="login.html">Sign In</a>
-          </div>
-        </div>
-
-        <aside class="hero-preview-card" aria-label="Sample focus session preview">
-          <div class="card__header">
-            <span class="badge badge-cat-reading">Reading</span>
-            <span class="badge badge-success">5-Day Streak</span>
-          </div>
-          <p class="text-sm text-muted" style="margin-bottom: 0.25rem;">Current Offline Session</p>
-          <h3>Read 20 Pages of a Physical Book</h3>
-          <div class="hero-preview-clock tabular-nums">25:00</div>
-          <div class="progress-track" style="margin-bottom: 1rem;">
-            <div class="progress-fill" style="width: 75%;"></div>
-          </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem;">
-            <span class="text-xs text-muted">45 / 60 min today</span>
-            <a class="btn btn-primary btn-sm" href="timer.html">Try Live Timer →</a>
-          </div>
-        </aside>
-      </div>
-    </section>
-
-    <section id="how-it-works" class="section-block">
-      <div class="container">
-        <div class="section-heading">
-          <h2>How Offline Hour Works</h2>
-          <p>Three simple steps designed so you spend less time inside the app—and more time in the real world.</p>
-        </div>
-
-        <div class="grid grid-3">
-          <article class="card">
-            <span class="step-number">1</span>
-            <h3>Pick an Activity</h3>
-            <p class="text-sm">Browse curated offline ideas across Reading, Creativity, Exercise, Learning, Relaxation, and Productivity—or enter your own.</p>
-          </article>
-
-          <article class="card">
-            <span class="step-number">2</span>
-            <h3>Start the Timer &amp; Disconnect</h3>
-            <p class="text-sm">Set your target session length, place your phone out of reach, and focus. Pause and resume anytime without losing track.</p>
-          </article>
-
-          <article class="card">
-            <span class="step-number">3</span>
-            <h3>Build Streaks &amp; Reflect</h3>
-            <p class="text-sm">Save your completed session, knock out Today's Daily Challenge, and watch your offline hours and consistency grow.</p>
-          </article>
+{% block content %}
+  <section class="hero">
+    <div class="container hero__grid">
+      <div>
+        <span class="hero__eyebrow">Built for Students · Digital Wellness</span>
+        <h1 class="hero__title">Put your phone down. Reclaim one focused hour today.</h1>
+        <p class="hero__lead">
+          Offline Hour helps you replace mindless scrolling with intentional offline activities—reading physical books,
+          sketching, exercising, or studying on paper—while tracking your daily streaks and progress.
+        </p>
+        <div class="hero__actions">
+          <a class="btn btn-primary btn-lg" href="{{ url_for('auth.register_page') }}">Create Free Account</a>
+          <a class="btn btn-secondary btn-lg" href="{{ url_for('dashboard.index') }}">Explore Demo App</a>
+          <a class="btn btn-outline btn-lg" href="{{ url_for('auth.login_page') }}">Sign In</a>
         </div>
       </div>
-    </section>
 
-    <section id="features" class="section-block">
-      <div class="container">
-        <div class="section-heading">
-          <h2>Everything You Need to Build Offline Habits</h2>
-          <p>Calm, focused tools built around consistency rather than noisy notifications.</p>
+      <aside class="hero-preview-card" aria-label="Sample focus session preview">
+        <div class="card__header">
+          <span class="badge badge-cat-reading">Reading</span>
+          <span class="badge badge-success">5-Day Streak</span>
         </div>
-
-        <div class="grid grid-3">
-          <article class="card">
-            <span class="badge badge-primary" style="margin-bottom: 0.75rem;">Offline Timer</span>
-            <h3>Reliable Focus Tracking</h3>
-            <p class="text-sm">Timestamp-anchored timer tracks active vs. paused time accurately and survives page refreshes.</p>
-          </article>
-
-          <article class="card">
-            <span class="badge badge-cat-learning" style="margin-bottom: 0.75rem;">Activity Library</span>
-            <h3>18+ Curated Activities</h3>
-            <p class="text-sm">Never wonder what to do when putting your phone down—filter ideas by category or available minutes.</p>
-          </article>
-
-          <article class="card">
-            <span class="badge badge-warning" style="margin-bottom: 0.75rem;">Daily Challenges</span>
-            <h3>Fresh Daily Prompts</h3>
-            <p class="text-sm">One actionable offline challenge each day to nudge healthy screen-free habits.</p>
-          </article>
-
-          <article class="card">
-            <span class="badge badge-success" style="margin-bottom: 0.75rem;">Streak Tracking</span>
-            <h3>Consistency Without Pressure</h3>
-            <p class="text-sm">Track your current streak and longest streak across consecutive offline days.</p>
-          </article>
-
-          <article class="card">
-            <span class="badge badge-cat-creativity" style="margin-bottom: 0.75rem;">Session History</span>
-            <h3>Personal Logbook</h3>
-            <p class="text-sm">Review past sessions, inspect timestamps, and keep brief reflection notes.</p>
-          </article>
-
-          <article class="card">
-            <span class="badge badge-cat-productivity" style="margin-bottom: 0.75rem;">Statistics</span>
-            <h3>Visual Progress Insights</h3>
-            <p class="text-sm">See total offline hours, weekly trends, and where your offline time goes by category.</p>
-          </article>
+        <p class="text-sm text-muted" style="margin-bottom: 0.25rem;">Current Offline Session</p>
+        <h3>Read 20 Pages of a Physical Book</h3>
+        <div class="hero-preview-clock tabular-nums">25:00</div>
+        <div class="progress-track" style="margin-bottom: 1rem;">
+          <div class="progress-fill" style="width: 75%;"></div>
         </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem;">
+          <span class="text-xs text-muted">45 / 60 min today</span>
+          <a class="btn btn-primary btn-sm" href="{{ url_for('sessions.timer_page') }}">Try Live Timer →</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section id="how-it-works" class="section-block">
+    <div class="container">
+      <div class="section-heading">
+        <h2>How Offline Hour Works</h2>
+        <p>Three simple steps designed so you spend less time inside the app—and more time in the real world.</p>
       </div>
-    </section>
-  </main>
 
-  <footer class="footer">
-    <div class="container footer__inner">
-      <span>Offline Hour — Intentional screen-free focus for students.</span>
-      <div class="footer__links">
-        <a href="dashboard.html">Dashboard</a>
-        <a href="activities.html">Activities</a>
-        <a href="timer.html">Timer</a>
-        <a href="challenges.html">Challenges</a>
+      <div class="grid grid-3">
+        <article class="card">
+          <span class="step-number">1</span>
+          <h3>Pick an Activity</h3>
+          <p class="text-sm">Browse curated offline ideas across Reading, Creativity, Exercise, Learning, Relaxation, and Productivity—or enter your own.</p>
+        </article>
+
+        <article class="card">
+          <span class="step-number">2</span>
+          <h3>Start the Timer &amp; Disconnect</h3>
+          <p class="text-sm">Set your target session length, place your phone out of reach, and focus. Pause and resume anytime without losing track.</p>
+        </article>
+
+        <article class="card">
+          <span class="step-number">3</span>
+          <h3>Build Streaks &amp; Reflect</h3>
+          <p class="text-sm">Save your completed session, knock out Today's Daily Challenge, and watch your offline hours and consistency grow.</p>
+        </article>
       </div>
     </div>
-  </footer>
+  </section>
 
-  <script src="../static/js/ui.js"></script>
-</body>
-</html>
+  <section id="features" class="section-block">
+    <div class="container">
+      <div class="section-heading">
+        <h2>Everything You Need to Build Offline Habits</h2>
+        <p>Calm, focused tools built around consistency rather than noisy notifications.</p>
+      </div>
+
+      <div class="grid grid-3">
+        <article class="card">
+          <span class="badge badge-primary" style="margin-bottom: 0.75rem;">Offline Timer</span>
+          <h3>Reliable Focus Tracking</h3>
+          <p class="text-sm">Timestamp-anchored timer tracks active vs. paused time accurately and survives page refreshes.</p>
+        </article>
+
+        <article class="card">
+          <span class="badge badge-cat-learning" style="margin-bottom: 0.75rem;">Activity Library</span>
+          <h3>18+ Curated Activities</h3>
+          <p class="text-sm">Never wonder what to do when putting your phone down—filter ideas by category or available minutes.</p>
+        </article>
+
+        <article class="card">
+          <span class="badge badge-warning" style="margin-bottom: 0.75rem;">Daily Challenges</span>
+          <h3>Fresh Daily Prompts</h3>
+          <p class="text-sm">One actionable offline challenge each day to nudge healthy screen-free habits.</p>
+        </article>
+
+        <article class="card">
+          <span class="badge badge-success" style="margin-bottom: 0.75rem;">Streak Tracking</span>
+          <h3>Consistency Without Pressure</h3>
+          <p class="text-sm">Track your current streak and longest streak across consecutive offline days.</p>
+        </article>
+
+        <article class="card">
+          <span class="badge badge-cat-creativity" style="margin-bottom: 0.75rem;">Session History</span>
+          <h3>Personal Logbook</h3>
+          <p class="text-sm">Review past sessions, inspect timestamps, and keep brief reflection notes.</p>
+        </article>
+
+        <article class="card">
+          <span class="badge badge-cat-productivity" style="margin-bottom: 0.75rem;">Statistics</span>
+          <h3>Visual Progress Insights</h3>
+          <p class="text-sm">See total offline hours, weekly trends, and where your offline time goes by category.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+{% endblock %}

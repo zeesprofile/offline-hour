@@ -1,131 +1,127 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Create Account — Offline Hour</title>
-  <link rel="icon" type="image/svg+xml" href="../static/images/logo.svg">
-  <link rel="stylesheet" href="../static/css/variables.css">
-  <link rel="stylesheet" href="../static/css/base.css">
-  <link rel="stylesheet" href="../static/css/components.css">
-  <link rel="stylesheet" href="../static/css/pages.css">
-</head>
-<body>
-  <div class="step-banner">
-    Step 3 Frontend Preview — Client-side validation active; real database registration connects in Step 6.
-  </div>
+{% extends "base.html" %}
 
+{% block title %}Create Account — Offline Hour{% endblock %}
+
+{% block banner %}
+  <div class="step-banner">
+    Step 4 Flask Server Connected — Client-side validation active; real database registration connects in Step 6.
+  </div>
+{% endblock %}
+
+{% block navbar %}
   <header class="navbar">
     <div class="container navbar__inner">
-      <a class="brand" href="index.html">
-        <img src="../static/images/logo.svg" alt="Offline Hour logo">
+      <a class="brand" href="{{ url_for('main.landing') }}">
+        <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="Offline Hour logo">
         <span>Offline Hour</span>
       </a>
       <div class="nav-actions">
-        <a class="btn btn-outline btn-sm" href="index.html">Home</a>
-        <a class="btn btn-primary btn-sm" href="login.html">Log In</a>
+        <a class="btn btn-outline btn-sm" href="{{ url_for('main.landing') }}">Home</a>
+        <a class="btn btn-primary btn-sm" href="{{ url_for('auth.login_page') }}">Log In</a>
       </div>
     </div>
   </header>
+{% endblock %}
 
-  <main class="main-content">
-    <div class="container auth-shell">
-      <section class="auth-card" aria-labelledby="register-heading">
-        <div class="stack-sm" style="margin-bottom: 1.5rem;">
-          <h1 id="register-heading" style="font-size: 1.65rem;">Create your account</h1>
-          <p class="text-sm">Set a daily offline goal and start tracking real-world focus.</p>
+{% block content %}
+  <div class="container auth-shell">
+    <section class="auth-card" aria-labelledby="register-heading">
+      <div class="stack-sm" style="margin-bottom: 1.5rem;">
+        <h1 id="register-heading" style="font-size: 1.65rem;">Create your account</h1>
+        <p class="text-sm">Set a daily offline goal and start tracking real-world focus.</p>
+      </div>
+
+      <div id="register-status" class="alert alert-info" hidden role="status"></div>
+
+      <form id="register-form" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="reg-username">Username</label>
+          <input
+            id="reg-username"
+            name="username"
+            type="text"
+            class="form-input"
+            placeholder="alex_rivera"
+            autocomplete="username"
+            required
+          >
+          <span class="form-help">3–30 characters using letters, numbers, underscores, dots, or hyphens.</span>
+          <span id="err-reg-username" class="form-error"></span>
         </div>
 
-        <div id="register-status" class="alert alert-info" hidden role="status"></div>
+        <div class="form-group">
+          <label class="form-label" for="reg-email">Email Address</label>
+          <input
+            id="reg-email"
+            name="email"
+            type="email"
+            class="form-input"
+            placeholder="alex@university.edu"
+            autocomplete="email"
+            required
+          >
+          <span id="err-reg-email" class="form-error"></span>
+        </div>
 
-        <form id="register-form" novalidate>
-          <div class="form-group">
-            <label class="form-label" for="reg-username">Username</label>
+        <div class="form-group">
+          <label class="form-label" for="reg-daily-goal">Daily Offline Goal</label>
+          <select id="reg-daily-goal" name="daily_goal_minutes" class="form-select">
+            <option value="30">30 minutes / day</option>
+            <option value="45">45 minutes / day</option>
+            <option value="60" selected>60 minutes / day (Recommended)</option>
+            <option value="90">90 minutes / day</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="reg-password">Password</label>
+          <div class="input-with-addon">
             <input
-              id="reg-username"
-              name="username"
-              type="text"
-              class="form-input"
-              placeholder="alex_rivera"
-              autocomplete="username"
-              required
-            >
-            <span class="form-help">3–30 characters using letters, numbers, underscores, dots, or hyphens.</span>
-            <span id="err-reg-username" class="form-error"></span>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="reg-email">Email Address</label>
-            <input
-              id="reg-email"
-              name="email"
-              type="email"
-              class="form-input"
-              placeholder="alex@university.edu"
-              autocomplete="email"
-              required
-            >
-            <span id="err-reg-email" class="form-error"></span>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="reg-daily-goal">Daily Offline Goal</label>
-            <select id="reg-daily-goal" name="daily_goal_minutes" class="form-select">
-              <option value="30">30 minutes / day</option>
-              <option value="45">45 minutes / day</option>
-              <option value="60" selected>60 minutes / day (Recommended)</option>
-              <option value="90">90 minutes / day</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="reg-password">Password</label>
-            <div class="input-with-addon">
-              <input
-                id="reg-password"
-                name="password"
-                type="password"
-                class="form-input"
-                placeholder="At least 8 characters"
-                autocomplete="new-password"
-                required
-              >
-              <button type="button" class="input-addon-btn" data-toggle-password="reg-password">
-                Show
-              </button>
-            </div>
-            <div class="password-meter" aria-hidden="true">
-              <div id="password-meter-fill" class="password-meter__fill"></div>
-            </div>
-            <span id="password-strength-label" class="form-help">Enter at least 8 characters</span>
-            <span id="err-reg-password" class="form-error"></span>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="reg-confirm-password">Confirm Password</label>
-            <input
-              id="reg-confirm-password"
-              name="confirm_password"
+              id="reg-password"
+              name="password"
               type="password"
               class="form-input"
-              placeholder="Re-enter your password"
+              placeholder="At least 8 characters"
               autocomplete="new-password"
               required
             >
-            <span id="err-reg-confirm" class="form-error"></span>
+            <button type="button" class="input-addon-btn" data-toggle-password="reg-password">
+              Show
+            </button>
           </div>
-
-          <button type="submit" class="btn btn-primary btn-lg btn-block">Create Account</button>
-        </form>
-
-        <div class="auth-card__footer">
-          Already have an account? <a href="login.html" class="font-semibold">Log in</a>
+          <div class="password-meter" aria-hidden="true">
+            <div id="password-meter-fill" class="password-meter__fill"></div>
+          </div>
+          <span id="password-strength-label" class="form-help">Enter at least 8 characters</span>
+          <span id="err-reg-password" class="form-error"></span>
         </div>
-      </section>
-    </div>
-  </main>
 
-  <script src="../static/js/ui.js"></script>
-  <script src="../static/js/auth-demo.js"></script>
-</body>
-</html>
+        <div class="form-group">
+          <label class="form-label" for="reg-confirm-password">Confirm Password</label>
+          <input
+            id="reg-confirm-password"
+            name="confirm_password"
+            type="password"
+            class="form-input"
+            placeholder="Re-enter your password"
+            autocomplete="new-password"
+            required
+          >
+          <span id="err-reg-confirm" class="form-error"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg btn-block">Create Account</button>
+      </form>
+
+      <div class="auth-card__footer">
+        Already have an account? <a href="{{ url_for('auth.login_page') }}" class="font-semibold">Log in</a>
+      </div>
+    </section>
+  </div>
+{% endblock %}
+
+{% block footer %}{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/auth-demo.js') }}"></script>
+{% endblock %}

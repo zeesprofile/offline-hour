@@ -51,7 +51,7 @@ document.addEventListener("DOMContentLoaded", () => {
       statusBox.className = "alert alert-success";
       statusBox.textContent = "Frontend validation passed! Taking you to the sample Dashboard...";
       setTimeout(() => {
-        window.location.href = "dashboard.html";
+        window.location.href = "/dashboard";
       }, 900);
     });
   }
@@ -136,7 +136,7 @@ document.addEventListener("DOMContentLoaded", () => {
       statusBox.className = "alert alert-success";
       statusBox.textContent = "Registration inputs look valid! Redirecting to the sample Dashboard...";
       setTimeout(() => {
-        window.location.href = "dashboard.html";
+        window.location.href = "/dashboard";
       }, 900);
     });
   }

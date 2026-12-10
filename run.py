@@ -1,28 +1,14 @@
+"""Entry point for running the Offline Hour Flask web application."""
 
-"""Entry point for running the Offline Hour application.
+import os
 
-In Step 2 (Project Setup), this starter file verifies that the virtual
-environment, configuration, and Flask dependency load properly.
-In Step 4 (Flask Backend Setup), this will invoke create_app() to start
-the Flask web server.
-"""
+from app import create_app
 
-from dotenv import load_dotenv
-from importlib.metadata import version
-
-from config import DevelopmentConfig
-
-# Load environment variables from a local .env file if one exists
-load_dotenv()
-
-
-def verify_skeleton():
-    """Confirm the starter skeleton and configuration load cleanly."""
-
-    print("Offline Hour — Project Skeleton Ready")
-    print(f"Flask version: {version('flask')}")
-    print(f"Database target: {DevelopmentConfig.DATABASE_PATH}")
+# Module-level Flask app instance (also used by WSGI servers like Gunicorn)
+app = create_app()
 
 
 if __name__ == "__main__":
-    verify_skeleton()
+    host = os.environ.get("FLASK_HOST", "127.0.0.1")
+    port = int(os.environ.get("FLASK_PORT", "5000"))
+    app.run(host=host, port=port, debug=app.config.get("DEBUG", False))
