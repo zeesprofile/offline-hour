@@ -1,0 +1,30 @@
+warning: in the working copy of 'run.py', LF will be replaced by CRLF the next time Git touches it
+[1mdiff --git a/run.py b/run.py[m
+[1mindex 505486d..483182e 100644[m
+[1m--- a/run.py[m
+[1m+++ b/run.py[m
+[36m@@ -1,3 +1,4 @@[m
+[32m+[m
+ """Entry point for running the Offline Hour application.[m
+ [m
+ In Step 2 (Project Setup), this starter file verifies that the virtual[m
+[36m@@ -7,6 +8,7 @@[m [mthe Flask web server.[m
+ """[m
+ [m
+ from dotenv import load_dotenv[m
+[32m+[m[32mfrom importlib.metadata import version[m
+ [m
+ from config import DevelopmentConfig[m
+ [m
+[36m@@ -16,10 +18,9 @@[m [mload_dotenv()[m
+ [m
+ def verify_skeleton():[m
+     """Confirm the starter skeleton and configuration load cleanly."""[m
+[31m-    import flask[m
+ [m
+     print("Offline Hour — Project Skeleton Ready")[m
+[31m-    print(f"Flask version: {flask.__version__}")[m
+[32m+[m[32m    print(f"Flask version: {version('flask')}")[m
+     print(f"Database target: {DevelopmentConfig.DATABASE_PATH}")[m
+ [m
+ [m

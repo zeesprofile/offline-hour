@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Progress Statistics — Offline Hour</title>
+  <link rel="icon" type="image/svg+xml" href="../static/images/logo.svg">
+  <link rel="stylesheet" href="../static/css/variables.css">
+  <link rel="stylesheet" href="../static/css/base.css">
+  <link rel="stylesheet" href="../static/css/components.css">
+  <link rel="stylesheet" href="../static/css/pages.css">
+</head>
+<body>
+  <div class="step-banner">
+    Step 3 Frontend Preview — Pure HTML/CSS/JS analytics powered by sample data (Real SQLite aggregations connect in Step 10).
+  </div>
+
+  <header class="navbar">
+    <div class="container navbar__inner">
+      <a class="brand" href="dashboard.html">
+        <img src="../static/images/logo.svg" alt="Offline Hour logo">
+        <span>Offline Hour</span>
+      </a>
+
+      <ul class="nav-links" aria-label="Main navigation">
+        <li><a class="nav-link" href="dashboard.html">Dashboard</a></li>
+        <li><a class="nav-link" href="timer.html">Timer</a></li>
+        <li><a class="nav-link" href="activities.html">Activities</a></li>
+        <li><a class="nav-link" href="challenges.html">Challenges</a></li>
+        <li><a class="nav-link" href="history.html">History</a></li>
+        <li><a class="nav-link" href="stats.html">Statistics</a></li>
+      </ul>
+
+      <div class="nav-actions nav-actions--desktop">
+        <span class="nav-user-pill">Alex Rivera</span>
+        <a class="btn btn-outline btn-sm" href="index.html">Log Out</a>
+      </div>
+
+      <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="Toggle navigation menu">☰</button>
+    </div>
+
+    <nav id="mobile-nav" class="nav-drawer" data-nav-drawer aria-label="Mobile navigation">
+      <a class="nav-link" href="dashboard.html">Dashboard</a>
+      <a class="nav-link" href="timer.html">Offline Timer</a>
+      <a class="nav-link" href="activities.html">Activity Library</a>
+      <a class="nav-link" href="challenges.html">Daily Challenges</a>
+      <a class="nav-link" href="history.html">Session History</a>
+      <a class="nav-link" href="stats.html">Progress Statistics</a>
+      <div class="nav-drawer__actions">
+        <span class="nav-user-pill">Alex Rivera</span>
+        <a class="btn btn-outline btn-sm" href="index.html">Log Out</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="main-content">
+    <div class="container stack-lg">
+      <section class="page-header" style="margin-bottom: 0;">
+        <div>
+          <h1 class="page-header__title">Progress &amp; Streaks</h1>
+          <p class="page-header__subtitle">Track cumulative screen-free hours, daily consistency, and how you balance your offline time.</p>
+        </div>
+        <a class="btn btn-primary btn-sm" href="timer.html">Add Offline Session</a>
+      </section>
+
+      <!-- KPI Grid -->
+      <section class="grid grid-3" aria-label="Lifetime summary statistics">
+        <article class="stat-card">
+          <div class="stat-card__label">Total Offline Hours</div>
+          <div id="stats-total-hours" class="stat-card__value tabular-nums">2h 55m</div>
+          <div class="stat-card__meta">Cumulative focus logged</div>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-card__label">Completed Sessions</div>
+          <div id="stats-total-sessions" class="stat-card__value tabular-nums">6</div>
+          <div class="stat-card__meta">Across all categories</div>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-card__label">Average Session</div>
+          <div id="stats-avg-session" class="stat-card__value tabular-nums">29m</div>
+          <div class="stat-card__meta">Typical offline block</div>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-card__label">Current Streak</div>
+          <div id="stats-current-streak" class="stat-card__value">5 days</div>
+          <div class="stat-card__meta">Consecutive active days</div>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-card__label">Longest Streak</div>
+          <div id="stats-longest-streak" class="stat-card__value">12 days</div>
+          <div class="stat-card__meta">Personal best record</div>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-card__label">Daily Challenges</div>
+          <div id="stats-challenges-done" class="stat-card__value">5 completed</div>
+          <div class="stat-card__meta">Last 7 days</div>
+        </article>
+      </section>
+
+      <!-- Streak Calendar Strip -->
+      <section class="card" aria-label="Weekly streak consistency">
+        <div class="card__header" style="margin-bottom: 0.25rem;">
+          <h2 class="card__title">7-Day Streak Consistency</h2>
+          <span class="text-xs text-muted">Minimum 5 min/day to maintain streak</span>
+        </div>
+        <div id="streak-week-strip" class="streak-week-strip"></div>
+      </section>
+
+      <!-- Charts Grid -->
+      <section class="grid grid-2">
+        <article class="card">
+          <div class="card__header">
+            <h2 class="card__title">Daily Offline Minutes (7 Days)</h2>
+            <span id="stats-weekly-total" class="badge badge-primary tabular-nums">220 min</span>
+          </div>
+          <div id="weekly-bar-chart" class="bar-chart" aria-label="7-day bar chart"></div>
+        </article>
+
+        <article class="card">
+          <div class="card__header">
+            <h2 class="card__title">Time by Category</h2>
+            <span class="text-xs text-muted">All completed sessions</span>
+          </div>
+          <div id="category-breakdown" class="stack-md"></div>
+        </article>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span>Offline Hour — Intentional screen-free focus for students.</span>
+      <div class="footer__links">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="timer.html">Timer</a>
+        <a href="history.html">History</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../static/js/sample-data.js"></script>
+  <script src="../static/js/ui.js"></script>
+  <script src="../static/js/stats.js"></script>
+</body>
+</html>

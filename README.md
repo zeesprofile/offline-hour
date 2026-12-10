@@ -44,3 +44,16 @@ offline-hour/
    ```powershell
    python run.py
    ```
+
+## Git & GitHub Workflow
+- **Local repository:** Initialized on branch `main` with `.gitignore` excluding `.venv/`, `.env`, `__pycache__/`, and `instance/*.db`.
+- **Save a local milestone (checkpoint):**
+  ```powershell
+  git status
+  git add <files>
+  git commit -m "Describe what changed in this milestone"
+  ```
+- **Sync to GitHub (only when ready and approved):**
+  ```powershell
+  git push origin main
+  ```

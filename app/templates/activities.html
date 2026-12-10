@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Offline Activity Library — Offline Hour</title>
+  <link rel="icon" type="image/svg+xml" href="../static/images/logo.svg">
+  <link rel="stylesheet" href="../static/css/variables.css">
+  <link rel="stylesheet" href="../static/css/base.css">
+  <link rel="stylesheet" href="../static/css/components.css">
+  <link rel="stylesheet" href="../static/css/pages.css">
+</head>
+<body>
+  <div class="step-banner">
+    Step 3 Frontend Preview — Interactive filtering on 18 curated sample activities (SQLite seed connects in Step 5 &amp; 7).
+  </div>
+
+  <header class="navbar">
+    <div class="container navbar__inner">
+      <a class="brand" href="dashboard.html">
+        <img src="../static/images/logo.svg" alt="Offline Hour logo">
+        <span>Offline Hour</span>
+      </a>
+
+      <ul class="nav-links" aria-label="Main navigation">
+        <li><a class="nav-link" href="dashboard.html">Dashboard</a></li>
+        <li><a class="nav-link" href="timer.html">Timer</a></li>
+        <li><a class="nav-link" href="activities.html">Activities</a></li>
+        <li><a class="nav-link" href="challenges.html">Challenges</a></li>
+        <li><a class="nav-link" href="history.html">History</a></li>
+        <li><a class="nav-link" href="stats.html">Statistics</a></li>
+      </ul>
+
+      <div class="nav-actions nav-actions--desktop">
+        <span class="nav-user-pill">Alex Rivera</span>
+        <a class="btn btn-outline btn-sm" href="index.html">Log Out</a>
+      </div>
+
+      <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="Toggle navigation menu">☰</button>
+    </div>
+
+    <nav id="mobile-nav" class="nav-drawer" data-nav-drawer aria-label="Mobile navigation">
+      <a class="nav-link" href="dashboard.html">Dashboard</a>
+      <a class="nav-link" href="timer.html">Offline Timer</a>
+      <a class="nav-link" href="activities.html">Activity Library</a>
+      <a class="nav-link" href="challenges.html">Daily Challenges</a>
+      <a class="nav-link" href="history.html">Session History</a>
+      <a class="nav-link" href="stats.html">Progress Statistics</a>
+      <div class="nav-drawer__actions">
+        <span class="nav-user-pill">Alex Rivera</span>
+        <a class="btn btn-outline btn-sm" href="index.html">Log Out</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="main-content">
+    <div class="container stack-md">
+      <section class="page-header" style="margin-bottom: 0.5rem;">
+        <div>
+          <h1 class="page-header__title">Offline Activity Library</h1>
+          <p class="page-header__subtitle">Choose a restorative or productive screen-free activity and send it straight to your timer.</p>
+        </div>
+        <a class="btn btn-outline" href="timer.html?activityId=custom">Use Custom Activity</a>
+      </section>
+
+      <!-- Filters Card -->
+      <section class="card stack-sm" aria-label="Filter offline activities">
+        <div class="toolbar" style="margin-bottom: 0;">
+          <div>
+            <label class="sr-only" for="activity-search">Search activities</label>
+            <input
+              id="activity-search"
+              type="search"
+              class="form-input"
+              placeholder="Search activities (e.g., book, walk, flashcards, tea)..."
+            >
+          </div>
+          <div>
+            <label class="sr-only" for="activity-duration-filter">Duration filter</label>
+            <select id="activity-duration-filter" class="form-select">
+              <option value="all">Any duration</option>
+              <option value="short">Quick (10–15 min)</option>
+              <option value="medium">Medium (20–30 min)</option>
+              <option value="long">Deep block (35+ min)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="category-pills" class="pill-group" role="group" aria-label="Filter by category"></div>
+        <div id="activities-count" class="text-xs text-muted font-semibold"></div>
+      </section>
+
+      <!-- Activity Cards Grid -->
+      <section id="activities-grid" class="grid grid-3" aria-label="Activity cards"></section>
+
+      <section id="activities-empty" class="empty-state" hidden>
+        <h3>No activities matched your filters</h3>
+        <p class="text-sm">Try clearing your search keyword or selecting "All Categories".</p>
+        <button id="reset-activity-filters" type="button" class="btn btn-primary btn-sm">Reset Filters</button>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span>Offline Hour — Intentional screen-free focus for students.</span>
+      <div class="footer__links">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="timer.html">Timer</a>
+        <a href="challenges.html">Challenges</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../static/js/sample-data.js"></script>
+  <script src="../static/js/ui.js"></script>
+  <script src="../static/js/activities.js"></script>
+</body>
+</html>

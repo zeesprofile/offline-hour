@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Offline Timer — Offline Hour</title>
+  <link rel="icon" type="image/svg+xml" href="../static/images/logo.svg">
+  <link rel="stylesheet" href="../static/css/variables.css">
+  <link rel="stylesheet" href="../static/css/base.css">
+  <link rel="stylesheet" href="../static/css/components.css">
+  <link rel="stylesheet" href="../static/css/pages.css">
+</head>
+<body>
+  <div class="step-banner">
+    Step 3 Frontend Preview — Timestamp-based timer persists across refreshes in localStorage (Backend API connects in Step 8).
+  </div>
+
+  <header class="navbar">
+    <div class="container navbar__inner">
+      <a class="brand" href="dashboard.html">
+        <img src="../static/images/logo.svg" alt="Offline Hour logo">
+        <span>Offline Hour</span>
+      </a>
+
+      <ul class="nav-links" aria-label="Main navigation">
+        <li><a class="nav-link" href="dashboard.html">Dashboard</a></li>
+        <li><a class="nav-link" href="timer.html">Timer</a></li>
+        <li><a class="nav-link" href="activities.html">Activities</a></li>
+        <li><a class="nav-link" href="challenges.html">Challenges</a></li>
+        <li><a class="nav-link" href="history.html">History</a></li>
+        <li><a class="nav-link" href="stats.html">Statistics</a></li>
+      </ul>
+
+      <div class="nav-actions nav-actions--desktop">
+        <span class="nav-user-pill">Alex Rivera</span>
+        <a class="btn btn-outline btn-sm" href="index.html">Log Out</a>
+      </div>
+
+      <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="Toggle navigation menu">☰</button>
+    </div>
+
+    <nav id="mobile-nav" class="nav-drawer" data-nav-drawer aria-label="Mobile navigation">
+      <a class="nav-link" href="dashboard.html">Dashboard</a>
+      <a class="nav-link" href="timer.html">Offline Timer</a>
+      <a class="nav-link" href="activities.html">Activity Library</a>
+      <a class="nav-link" href="challenges.html">Daily Challenges</a>
+      <a class="nav-link" href="history.html">Session History</a>
+      <a class="nav-link" href="stats.html">Progress Statistics</a>
+      <div class="nav-drawer__actions">
+        <span class="nav-user-pill">Alex Rivera</span>
+        <a class="btn btn-outline btn-sm" href="index.html">Log Out</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="main-content">
+    <div class="container stack-md">
+      <section class="page-header" style="margin-bottom: 0.5rem;">
+        <div>
+          <h1 class="page-header__title">Offline Focus Timer</h1>
+          <p class="page-header__subtitle">Choose your offline activity, start the timer, and place your phone out of sight.</p>
+        </div>
+        <a class="btn btn-outline btn-sm" href="activities.html">Browse Activity Library</a>
+      </section>
+
+      <section class="timer-layout">
+        <!-- Timer Display Card -->
+        <article class="card timer-stage" aria-label="Active timer display">
+          <span id="timer-status-badge" class="badge badge-neutral">Ready</span>
+          <h2 id="timer-active-label" style="margin-top: 0.75rem; margin-bottom: 0;">Read 20 Pages of a Physical Book</h2>
+
+          <div class="timer-ring-wrap">
+            <svg class="timer-ring-svg" viewBox="0 0 240 240" aria-hidden="true">
+              <circle class="timer-ring-bg" cx="120" cy="120" r="106"></circle>
+              <circle id="timer-ring-progress" class="timer-ring-progress" cx="120" cy="120" r="106"></circle>
+            </svg>
+            <div class="timer-ring-center">
+              <div id="timer-clock" class="timer-clock">25:00</div>
+              <div id="timer-mode-sub" class="text-xs text-muted">Countdown target: 25 min</div>
+            </div>
+          </div>
+
+          <div class="timer-controls">
+            <button id="btn-timer-start" type="button" class="btn btn-primary btn-lg">Start Session</button>
+            <button id="btn-timer-pause" type="button" class="btn btn-secondary btn-lg" hidden>Pause</button>
+            <button id="btn-timer-resume" type="button" class="btn btn-primary btn-lg" hidden>Resume</button>
+            <button id="btn-timer-end" type="button" class="btn btn-outline btn-lg" hidden>End &amp; Save</button>
+            <button id="btn-timer-discard" type="button" class="btn btn-danger-outline btn-lg" hidden>Discard</button>
+          </div>
+        </article>
+
+        <!-- Session Setup Panel -->
+        <aside class="card stack-md" aria-label="Session configuration">
+          <div>
+            <h2 class="card__title">Session Setup</h2>
+            <p class="text-sm" style="margin-top: 0.25rem;">Configure what you'll do while disconnected.</p>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" for="timer-activity-select">Offline Activity</label>
+            <select id="timer-activity-select" class="form-select"></select>
+          </div>
+
+          <div id="custom-activity-wrap" class="form-group" style="margin-bottom: 0;" hidden>
+            <label class="form-label" for="timer-custom-name">Custom Activity Name</label>
+            <input
+              id="timer-custom-name"
+              type="text"
+              class="form-input"
+              placeholder="e.g., Practice guitar chords or cook dinner"
+              maxlength="80"
+            >
+          </div>
+
+          <div class="form-group" style="margin-bottom: 0;">
+            <span class="form-label">Target Duration</span>
+            <div class="preset-row">
+              <button type="button" class="filter-pill" data-preset-minutes="15">15 min</button>
+              <button type="button" class="filter-pill is-active" data-preset-minutes="25">25 min</button>
+              <button type="button" class="filter-pill" data-preset-minutes="45">45 min</button>
+              <button type="button" class="filter-pill" data-preset-minutes="60">60 min</button>
+              <button type="button" class="filter-pill" data-preset-minutes="0">Open Stopwatch</button>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" for="timer-custom-minutes">Or Custom Target Minutes (0 = Stopwatch)</label>
+            <input id="timer-custom-minutes" type="number" class="form-input" min="0" max="480" value="25">
+          </div>
+
+          <div class="alert alert-info" style="margin-bottom: 0;">
+            <strong>Refresh-safe timing:</strong> Once started, your elapsed time is anchored to timestamps—not browser ticks—so refreshing the page won't reset your clock.
+          </div>
+        </aside>
+      </section>
+    </div>
+  </main>
+
+  <!-- Completion Summary Modal -->
+  <div id="timer-summary-modal" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="summary-modal-title">
+    <div class="modal stack-md">
+      <div class="modal__header">
+        <div>
+          <span class="badge badge-success" style="margin-bottom: 0.4rem;">Session Complete</span>
+          <h2 id="summary-modal-title" class="card__title">Great Offline Focus!</h2>
+        </div>
+        <button type="button" class="modal__close" data-modal-close aria-label="Close summary modal">✕</button>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="stat-card" style="padding: 0.9rem;">
+          <div class="stat-card__label">Active Duration</div>
+          <div id="summary-duration" class="stat-card__value tabular-nums" style="font-size: 1.35rem;">00:00</div>
+        </div>
+        <div class="stat-card" style="padding: 0.9rem;">
+          <div class="stat-card__label">Paused Time</div>
+          <div id="summary-paused" class="stat-card__value tabular-nums" style="font-size: 1.35rem;">0s</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="text-xs font-semibold text-muted">ACTIVITY</div>
+        <div id="summary-activity" class="font-semibold">Read 20 Pages</div>
+      </div>
+
+      <div class="form-group" style="margin-bottom: 0;">
+        <label class="form-label" for="summary-notes">Reflection Notes (Optional)</label>
+        <textarea id="summary-notes" class="form-textarea" rows="3" placeholder="How did stepping away from your phone feel?"></textarea>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+        <button type="button" class="btn btn-outline" data-modal-close>Back to Timer</button>
+        <button id="btn-save-summary" type="button" class="btn btn-primary">Save Session</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span>Offline Hour — Intentional screen-free focus for students.</span>
+      <div class="footer__links">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="history.html">Session History</a>
+        <a href="stats.html">Statistics</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../static/js/sample-data.js"></script>
+  <script src="../static/js/ui.js"></script>
+  <script src="../static/js/timer.js"></script>
+</body>
+</html>

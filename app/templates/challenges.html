@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daily Challenges — Offline Hour</title>
+  <link rel="icon" type="image/svg+xml" href="../static/images/logo.svg">
+  <link rel="stylesheet" href="../static/css/variables.css">
+  <link rel="stylesheet" href="../static/css/base.css">
+  <link rel="stylesheet" href="../static/css/components.css">
+  <link rel="stylesheet" href="../static/css/pages.css">
+</head>
+<body>
+  <div class="step-banner">
+    Step 3 Frontend Preview — Interactive Daily Challenge completion using sample data (Database persistence connects in Step 9).
+  </div>
+
+  <header class="navbar">
+    <div class="container navbar__inner">
+      <a class="brand" href="dashboard.html">
+        <img src="../static/images/logo.svg" alt="Offline Hour logo">
+        <span>Offline Hour</span>
+      </a>
+
+      <ul class="nav-links" aria-label="Main navigation">
+        <li><a class="nav-link" href="dashboard.html">Dashboard</a></li>
+        <li><a class="nav-link" href="timer.html">Timer</a></li>
+        <li><a class="nav-link" href="activities.html">Activities</a></li>
+        <li><a class="nav-link" href="challenges.html">Challenges</a></li>
+        <li><a class="nav-link" href="history.html">History</a></li>
+        <li><a class="nav-link" href="stats.html">Statistics</a></li>
+      </ul>
+
+      <div class="nav-actions nav-actions--desktop">
+        <span class="nav-user-pill">Alex Rivera</span>
+        <a class="btn btn-outline btn-sm" href="index.html">Log Out</a>
+      </div>
+
+      <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="Toggle navigation menu">☰</button>
+    </div>
+
+    <nav id="mobile-nav" class="nav-drawer" data-nav-drawer aria-label="Mobile navigation">
+      <a class="nav-link" href="dashboard.html">Dashboard</a>
+      <a class="nav-link" href="timer.html">Offline Timer</a>
+      <a class="nav-link" href="activities.html">Activity Library</a>
+      <a class="nav-link" href="challenges.html">Daily Challenges</a>
+      <a class="nav-link" href="history.html">Session History</a>
+      <a class="nav-link" href="stats.html">Progress Statistics</a>
+      <div class="nav-drawer__actions">
+        <span class="nav-user-pill">Alex Rivera</span>
+        <a class="btn btn-outline btn-sm" href="index.html">Log Out</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="main-content">
+    <div class="container stack-lg">
+      <section class="page-header" style="margin-bottom: 0;">
+        <div>
+          <h1 class="page-header__title">Daily Offline Challenges</h1>
+          <p class="page-header__subtitle">Small, meaningful screen-free habits rotated each day to strengthen phone-free awareness.</p>
+        </div>
+        <span id="challenge-completed-count" class="badge badge-primary">5 of 7 days</span>
+      </section>
+
+      <!-- Featured Today's Challenge -->
+      <article class="card challenge-spotlight stack-md" aria-label="Today's featured challenge">
+        <div class="card__header" style="margin-bottom: 0;">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem;">
+            <span class="text-xs font-semibold text-muted">TODAY'S CHALLENGE</span>
+            <span id="challenge-category" class="badge badge-cat-relaxation">Relaxation</span>
+            <span id="challenge-time" class="badge badge-neutral">~25 min</span>
+          </div>
+          <span id="challenge-status-badge" class="badge badge-warning">Pending</span>
+        </div>
+
+        <div>
+          <h2 id="challenge-title" style="margin-bottom: 0.5rem;">Eat One Meal Completely Screen-Free</h2>
+          <p id="challenge-desc" style="margin-bottom: 0;">Leave your phone in another room or inside your bag during lunch or dinner.</p>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 0.75rem;">
+          <button id="challenge-toggle-btn" type="button" class="btn btn-primary">Mark Challenge Complete</button>
+          <a class="btn btn-outline" href="timer.html">Pair With Offline Timer</a>
+        </div>
+      </article>
+
+      <!-- Past 7 Days Challenge Log -->
+      <section class="card stack-sm" aria-label="Recent challenge history">
+        <div class="card__header" style="margin-bottom: 0.25rem;">
+          <h2 class="card__title">7-Day Challenge Log</h2>
+          <span class="text-xs text-muted">One new prompt every day</span>
+        </div>
+        <div id="challenge-history-list" class="stack-sm"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span>Offline Hour — Intentional screen-free focus for students.</span>
+      <div class="footer__links">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="timer.html">Timer</a>
+        <a href="history.html">History</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../static/js/sample-data.js"></script>
+  <script src="../static/js/ui.js"></script>
+  <script src="../static/js/challenges.js"></script>
+</body>
+</html>

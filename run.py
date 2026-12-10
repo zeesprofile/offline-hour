@@ -1,3 +1,4 @@
+
 """Entry point for running the Offline Hour application.
 
 In Step 2 (Project Setup), this starter file verifies that the virtual
@@ -7,6 +8,7 @@ the Flask web server.
 """
 
 from dotenv import load_dotenv
+from importlib.metadata import version
 
 from config import DevelopmentConfig
 
@@ -16,10 +18,9 @@ load_dotenv()
 
 def verify_skeleton():
     """Confirm the starter skeleton and configuration load cleanly."""
-    import flask
 
     print("Offline Hour — Project Skeleton Ready")
-    print(f"Flask version: {flask.__version__}")
+    print(f"Flask version: {version('flask')}")
     print(f"Database target: {DevelopmentConfig.DATABASE_PATH}")
 
 

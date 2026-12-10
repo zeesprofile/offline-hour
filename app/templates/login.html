@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Log In — Offline Hour</title>
+  <link rel="icon" type="image/svg+xml" href="../static/images/logo.svg">
+  <link rel="stylesheet" href="../static/css/variables.css">
+  <link rel="stylesheet" href="../static/css/base.css">
+  <link rel="stylesheet" href="../static/css/components.css">
+  <link rel="stylesheet" href="../static/css/pages.css">
+</head>
+<body>
+  <div class="step-banner">
+    Step 3 Frontend Preview — Client-side validation active; real database login connects in Step 6.
+  </div>
+
+  <header class="navbar">
+    <div class="container navbar__inner">
+      <a class="brand" href="index.html">
+        <img src="../static/images/logo.svg" alt="Offline Hour logo">
+        <span>Offline Hour</span>
+      </a>
+      <div class="nav-actions">
+        <a class="btn btn-outline btn-sm" href="index.html">Home</a>
+        <a class="btn btn-primary btn-sm" href="register.html">Register</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="container auth-shell">
+      <section class="auth-card" aria-labelledby="login-heading">
+        <div class="stack-sm" style="margin-bottom: 1.5rem;">
+          <h1 id="login-heading" style="font-size: 1.65rem;">Welcome back</h1>
+          <p class="text-sm">Sign in to continue your offline streak and focus sessions.</p>
+        </div>
+
+        <div id="login-status" class="alert alert-info" hidden role="status"></div>
+
+        <form id="login-form" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="login-identity">Email or Username</label>
+            <input
+              id="login-identity"
+              name="identity"
+              type="text"
+              class="form-input"
+              placeholder="alex@university.edu"
+              autocomplete="username"
+              required
+            >
+            <span id="err-login-identity" class="form-error"></span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="login-password">Password</label>
+            <div class="input-with-addon">
+              <input
+                id="login-password"
+                name="password"
+                type="password"
+                class="form-input"
+                placeholder="Enter your password"
+                autocomplete="current-password"
+                required
+              >
+              <button type="button" class="input-addon-btn" data-toggle-password="login-password">
+                Show
+              </button>
+            </div>
+            <span id="err-login-password" class="form-error"></span>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg btn-block">Log In</button>
+        </form>
+
+        <div class="auth-card__footer">
+          New to Offline Hour? <a href="register.html" class="font-semibold">Create an account</a>
+          <div class="text-xs text-muted" style="margin-top: 0.5rem;">
+            Or jump straight to the <a href="dashboard.html">Demo Dashboard</a>.
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="../static/js/ui.js"></script>
+  <script src="../static/js/auth-demo.js"></script>
+</body>
+</html>
