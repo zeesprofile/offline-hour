@@ -2,11 +2,7 @@
 
 {% block title %}Create Account — Offline Hour{% endblock %}
 
-{% block banner %}
-  <div class="step-banner">
-    Step 4 Flask Server Connected — Client-side validation active; real database registration connects in Step 6.
-  </div>
-{% endblock %}
+{% block banner %}{% endblock %}
 
 {% block navbar %}
   <header class="navbar">
@@ -24,6 +20,7 @@
 {% endblock %}
 
 {% block content %}
+  {% set goal = form.get('daily_goal_minutes', 60) %}
   <div class="container auth-shell">
     <section class="auth-card" aria-labelledby="register-heading">
       <div class="stack-sm" style="margin-bottom: 1.5rem;">
@@ -31,22 +28,25 @@
         <p class="text-sm">Set a daily offline goal and start tracking real-world focus.</p>
       </div>
 
-      <div id="register-status" class="alert alert-info" hidden role="status"></div>
+      <div id="register-status" class="alert alert-error" role="alert"{% if not errors.get('form') %} hidden{% endif %}>{{ errors.get('form', '') }}</div>
 
-      <form id="register-form" novalidate>
+      <form id="register-form" method="post" action="{{ url_for('auth.register_page') }}" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
         <div class="form-group">
           <label class="form-label" for="reg-username">Username</label>
           <input
             id="reg-username"
             name="username"
             type="text"
-            class="form-input"
+            class="form-input{% if errors.get('username') %} is-invalid{% endif %}"
             placeholder="alex_rivera"
+            value="{{ form.get('username', '') }}"
             autocomplete="username"
             required
           >
           <span class="form-help">3–30 characters using letters, numbers, underscores, dots, or hyphens.</span>
-          <span id="err-reg-username" class="form-error"></span>
+          <span id="err-reg-username" class="form-error">{{ errors.get('username', '') }}</span>
         </div>
 
         <div class="form-group">
@@ -55,21 +55,21 @@
             id="reg-email"
             name="email"
             type="email"
-            class="form-input"
+            class="form-input{% if errors.get('email') %} is-invalid{% endif %}"
             placeholder="alex@university.edu"
+            value="{{ form.get('email', '') }}"
             autocomplete="email"
             required
           >
-          <span id="err-reg-email" class="form-error"></span>
+          <span id="err-reg-email" class="form-error">{{ errors.get('email', '') }}</span>
         </div>
 
         <div class="form-group">
           <label class="form-label" for="reg-daily-goal">Daily Offline Goal</label>
           <select id="reg-daily-goal" name="daily_goal_minutes" class="form-select">
-            <option value="30">30 minutes / day</option>
-            <option value="45">45 minutes / day</option>
-            <option value="60" selected>60 minutes / day (Recommended)</option>
-            <option value="90">90 minutes / day</option>
+            {% for minutes in [30, 45, 60, 90] %}
+            <option value="{{ minutes }}"{% if minutes == goal %} selected{% endif %}>{{ minutes }} minutes / day{% if minutes == 60 %} (Recommended){% endif %}</option>
+            {% endfor %}
           </select>
         </div>
 
@@ -80,7 +80,7 @@
               id="reg-password"
               name="password"
               type="password"
-              class="form-input"
+              class="form-input{% if errors.get('password') %} is-invalid{% endif %}"
               placeholder="At least 8 characters"
               autocomplete="new-password"
               required
@@ -93,7 +93,7 @@
             <div id="password-meter-fill" class="password-meter__fill"></div>
           </div>
           <span id="password-strength-label" class="form-help">Enter at least 8 characters</span>
-          <span id="err-reg-password" class="form-error"></span>
+          <span id="err-reg-password" class="form-error">{{ errors.get('password', '') }}</span>
         </div>
 
         <div class="form-group">
@@ -102,12 +102,12 @@
             id="reg-confirm-password"
             name="confirm_password"
             type="password"
-            class="form-input"
+            class="form-input{% if errors.get('confirm_password') %} is-invalid{% endif %}"
             placeholder="Re-enter your password"
             autocomplete="new-password"
             required
           >
-          <span id="err-reg-confirm" class="form-error"></span>
+          <span id="err-reg-confirm" class="form-error">{{ errors.get('confirm_password', '') }}</span>
         </div>
 
         <button type="submit" class="btn btn-primary btn-lg btn-block">Create Account</button>
@@ -123,5 +123,5 @@
 {% block footer %}{% endblock %}
 
 {% block scripts %}
-  <script src="{{ url_for('static', filename='js/auth-demo.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
 {% endblock %}
