@@ -10,6 +10,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 from flask import Flask
 
+from app import db
 from app.routes import register_blueprints
 from app.routes.errors import register_error_handlers
 from config import CONFIG_BY_NAME
@@ -34,6 +35,9 @@ def create_app(config_name=None):
     # Ensure the directory for the SQLite database exists locally
     db_path = Path(app.config["DATABASE_PATH"])
     db_path.parent.mkdir(parents=True, exist_ok=True)
+
+    # Connect the database helpers (teardown + `init-db` command)
+    db.init_app(app)
 
     # Register all route blueprints and HTTP error handlers
     register_blueprints(app)
