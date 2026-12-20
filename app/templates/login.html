@@ -2,11 +2,7 @@
 
 {% block title %}Log In — Offline Hour{% endblock %}
 
-{% block banner %}
-  <div class="step-banner">
-    Step 4 Flask Server Connected — Client-side validation active; real database login connects in Step 6.
-  </div>
-{% endblock %}
+{% block banner %}{% endblock %}
 
 {% block navbar %}
   <header class="navbar">
@@ -31,9 +27,11 @@
         <p class="text-sm">Sign in to continue your offline streak and focus sessions.</p>
       </div>
 
-      <div id="login-status" class="alert alert-info" hidden role="status"></div>
+      <div id="login-status" class="alert alert-error" role="alert"{% if not error %} hidden{% endif %}>{{ error }}</div>
 
-      <form id="login-form" novalidate>
+      <form id="login-form" method="post" action="{{ url_for('auth.login_page') }}" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
         <div class="form-group">
           <label class="form-label" for="login-identity">Email or Username</label>
           <input
@@ -42,6 +40,7 @@
             type="text"
             class="form-input"
             placeholder="alex@university.edu"
+            value="{{ identity or '' }}"
             autocomplete="username"
             required
           >
@@ -72,9 +71,6 @@
 
       <div class="auth-card__footer">
         New to Offline Hour? <a href="{{ url_for('auth.register_page') }}" class="font-semibold">Create an account</a>
-        <div class="text-xs text-muted" style="margin-top: 0.5rem;">
-          Or jump straight to the <a href="{{ url_for('dashboard.index') }}">Demo Dashboard</a>.
-        </div>
       </div>
     </section>
   </div>
@@ -83,5 +79,5 @@
 {% block footer %}{% endblock %}
 
 {% block scripts %}
-  <script src="{{ url_for('static', filename='js/auth-demo.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
 {% endblock %}
