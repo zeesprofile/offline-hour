@@ -425,10 +425,10 @@ Naive JavaScript timers (`setInterval` incrementing a counter every 1000ms) drif
 | Step | Milestone | Primary Deliverable | Status |
 | :--- | :--- | :--- | :--- |
 | **Step 1** | Project Planning | `REQUIREMENTS.md` & `PROJECT_PROGRESS.md` | **Completed** |
-| **Step 2** | Project Setup & Git/GitHub | Virtual env, folder structure, dependencies, `.gitignore`, Git init | Pending |
-| **Step 3** | Frontend Design | Complete responsive UI & navigation with sample data | Pending |
-| **Step 4** | Flask Backend Setup | Flask app factory, routes, templates, error handling | Pending |
-| **Step 5** | SQLite Database | Schema creation, DB helper, seed data, CRUD operations | Pending |
+| **Step 2** | Project Setup & Git/GitHub | Virtual env, folder structure, dependencies, `.gitignore`, Git init | **Completed** |
+| **Step 3** | Frontend Design | Complete responsive UI & navigation with sample data | **Completed (UI Shell; live Chrome QA pending)** |
+| **Step 4** | Flask Backend Setup | Flask app factory, routes, Jinja2 `base.html`, error handling | **Completed** |
+| **Step 5** | SQLite Database | Schema creation, DB helper, seed data, CRUD operations | Pending (Next) |
 | **Step 6** | User Authentication | Registration, login, logout, hashing, sessions, protected routes | Pending |
 | **Step 7** | Dashboard & Activity Library | Live DB-backed dashboard, categories, activity browsing & selection | Pending |
 | **Step 8** | Offline Timer | Timestamp-based timer, pause/resume/save, refresh recovery | Pending |
@@ -436,3 +436,11 @@ Naive JavaScript timers (`setInterval` incrementing a counter every 1000ms) drif
 | **Step 10** | Streaks & Progress Stats | Streak logic, total hours, daily/weekly & category charts | Pending |
 | **Step 11** | Testing, Debugging & Security | Automated tests, edge-case checks, input & security audit | Pending |
 | **Step 12** | GitHub & Render Deployment | Production config, persistence strategy, Gunicorn, live deploy | Pending |
+
+---
+
+## 19. Implementation Status vs. Original Requirements (Audit Baseline: 2026-12-18)
+
+- **Implemented & Verified:** Project structure, `.venv`, `config.py`, `run.py`, Flask application factory (`app/__init__.py`), 7 route Blueprints (`app/routes/*.py`), custom `404`/`405`/`500` error handlers (`app/routes/errors.py`), Jinja2 `base.html` inheritance across 12 templates, modular CSS design system, and interactive sample-data JavaScript views (`app/static/js/*.js`).
+- **Not Yet Implemented (Planned for Steps 5–12):** SQLite schema (`users`, `categories`, `activities`, `offline_sessions`, `daily_challenges`, `user_challenge_completions`), `POST` auth routes & password hashing, `@login_required` guards, CSRF protection, live database-backed dashboard/activities/timer/challenges/history/stats APIs, `pytest` suite, and Render production persistence setup.
+- **For Full Current State & Handoff Context:** See [PROJECT_HANDOFF.md](PROJECT_HANDOFF.md) and [PROJECT_PROGRESS.md](PROJECT_PROGRESS.md).
