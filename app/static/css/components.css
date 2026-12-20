@@ -589,3 +589,10 @@
   border: 1px dashed var(--color-border-strong);
   border-radius: var(--radius-md);
 }
+
+/* Server-side error messages (Step 6) */
+.alert-error {
+  background: #FBEAEA;
+  color: #8C2A2A;
+  border: 1px solid #E8BDBD;
+}
