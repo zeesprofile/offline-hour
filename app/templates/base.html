@@ -13,7 +13,7 @@
 <body>
   {% block banner %}
   <div class="step-banner">
-    Step 4 Flask Server Connected — Routes &amp; templates active; SQLite persistence connects in Step 5.
+    Step 6 — Accounts and login are live. Page data is still sample data until Step 7.
   </div>
   {% endblock %}
 
@@ -35,8 +35,16 @@
       </ul>
 
       <div class="nav-actions nav-actions--desktop">
-        <span class="nav-user-pill">Alex Rivera</span>
-        <a class="btn btn-outline btn-sm" href="{{ url_for('auth.logout') }}">Log Out</a>
+        {% if g.user %}
+        <span class="nav-user-pill">{{ g.user["username"] }}</span>
+        <form method="post" action="{{ url_for('auth.logout') }}" style="display: inline; margin: 0;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-outline btn-sm">Log Out</button>
+        </form>
+        {% else %}
+        <a class="btn btn-outline btn-sm" href="{{ url_for('auth.login_page') }}">Log In</a>
+        <a class="btn btn-primary btn-sm" href="{{ url_for('auth.register_page') }}">Register</a>
+        {% endif %}
       </div>
 
       <button
@@ -59,8 +67,16 @@
       <a class="nav-link" href="{{ url_for('sessions.history_page') }}">Session History</a>
       <a class="nav-link" href="{{ url_for('stats.index') }}">Progress Statistics</a>
       <div class="nav-drawer__actions">
-        <span class="nav-user-pill">Alex Rivera</span>
-        <a class="btn btn-outline btn-sm" href="{{ url_for('auth.logout') }}">Log Out</a>
+        {% if g.user %}
+        <span class="nav-user-pill">{{ g.user["username"] }}</span>
+        <form method="post" action="{{ url_for('auth.logout') }}" style="display: inline; margin: 0;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-outline btn-sm">Log Out</button>
+        </form>
+        {% else %}
+        <a class="btn btn-outline btn-sm" href="{{ url_for('auth.login_page') }}">Log In</a>
+        <a class="btn btn-primary btn-sm" href="{{ url_for('auth.register_page') }}">Register</a>
+        {% endif %}
       </div>
     </nav>
   </header>
