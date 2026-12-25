@@ -6,8 +6,8 @@
   <div class="container stack-lg">
     <section class="page-header">
       <div>
-        <p id="dash-today-date" class="text-xs font-semibold text-muted" style="margin-bottom: 0.35rem;">Today</p>
-        <h1 class="page-header__title">Welcome back, <span id="dash-welcome-name">{{ g.user["username"] }}</span></h1>
+        <p id="dash-today-date" class="text-xs font-semibold text-muted" style="margin-bottom: 0.35rem;">{{ dash.date_label }}</p>
+        <h1 class="page-header__title">Welcome back, <span id="dash-welcome-name">{{ dash.username }}</span></h1>
         <p class="page-header__subtitle">Ready for an intentional break from notifications? Pick an activity and start your session.</p>
       </div>
       <a class="btn btn-primary btn-lg" href="{{ url_for('sessions.timer_page') }}">Start Offline Session</a>
@@ -17,23 +17,23 @@
     <section class="grid grid-3" aria-label="Daily overview metrics">
       <article class="stat-card">
         <div class="stat-card__label">Today's Offline Progress</div>
-        <div id="dash-today-mins" class="stat-card__value tabular-nums">45 / 60 min</div>
+        <div id="dash-today-mins" class="stat-card__value tabular-nums">{{ dash.today_minutes }} / {{ dash.goal_minutes }} min</div>
         <div class="progress-track" style="margin-block: 0.5rem;">
-          <div id="dash-goal-bar" class="progress-fill" style="width: 75%;"></div>
+          <div id="dash-goal-bar" class="progress-fill" style="width: {{ dash.goal_pct }}%;"></div>
         </div>
-        <div id="dash-goal-pct" class="stat-card__meta">75% of daily goal</div>
+        <div id="dash-goal-pct" class="stat-card__meta">{{ dash.goal_pct }}% of daily goal</div>
       </article>
 
       <article class="stat-card">
         <div class="stat-card__label">Current Streak</div>
-        <div id="dash-current-streak" class="stat-card__value">5 days</div>
-        <div id="dash-longest-streak" class="stat-card__meta">Best: 12 days</div>
+        <div id="dash-current-streak" class="stat-card__value">{{ dash.current_streak }} day{{ '' if dash.current_streak == 1 else 's' }}</div>
+        <div id="dash-longest-streak" class="stat-card__meta">Best: {{ dash.longest_streak }} day{{ '' if dash.longest_streak == 1 else 's' }}</div>
       </article>
 
       <article class="stat-card">
         <div class="stat-card__label">Total Offline Time</div>
-        <div id="dash-total-time" class="stat-card__value tabular-nums">2h 55m</div>
-        <div id="dash-total-sessions" class="stat-card__meta">6 completed sessions</div>
+        <div id="dash-total-time" class="stat-card__value tabular-nums">{{ dash.total_time }}</div>
+        <div id="dash-total-sessions" class="stat-card__meta">{{ dash.session_count }} completed session{{ '' if dash.session_count == 1 else 's' }}</div>
       </article>
     </section>
 
@@ -42,21 +42,27 @@
       <div class="stack-md">
         <!-- Featured Today's Offline Activity -->
         <article class="card card--tinted">
+          {% if dash.featured %}
           <div class="card__header">
             <div>
               <p class="text-xs font-semibold text-muted" style="margin-bottom: 0.25rem;">TODAY'S OFFLINE ACTIVITY</p>
-              <h2 id="dash-featured-title" class="card__title">Read 20 Pages of a Physical Book</h2>
+              <h2 id="dash-featured-title" class="card__title">{{ dash.featured.title }}</h2>
             </div>
-            <span id="dash-featured-cat" class="badge badge-cat-reading">Reading</span>
+            <span id="dash-featured-cat" class="badge badge-cat-{{ dash.featured.category_slug }}">{{ dash.featured.category_name }}</span>
           </div>
-          <p id="dash-featured-desc" class="text-sm">Pick up a paperback novel or non-fiction book, leave your phone in another room, and read uninterrupted.</p>
+          <p id="dash-featured-desc" class="text-sm">{{ dash.featured.description }}</p>
           <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;">
-            <span id="dash-featured-time" class="text-xs font-semibold text-muted">~25 min</span>
+            <span id="dash-featured-time" class="text-xs font-semibold text-muted">~{{ dash.featured.estimated_minutes }} min</span>
             <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
               <a class="btn btn-outline btn-sm" href="{{ url_for('activities.index') }}">Choose Another</a>
-              <a id="dash-featured-start" class="btn btn-primary btn-sm" href="{{ url_for('sessions.timer_page', activityId=1) }}">Start This Session</a>
+              <a id="dash-featured-start" class="btn btn-primary btn-sm" href="{{ url_for('sessions.timer_page', activityId=dash.featured.id) }}">Start This Session</a>
             </div>
           </div>
+          {% else %}
+          <p class="text-xs font-semibold text-muted" style="margin-bottom: 0.25rem;">TODAY'S OFFLINE ACTIVITY</p>
+          <p class="text-sm">No activities are available yet.</p>
+          <a class="btn btn-outline btn-sm" href="{{ url_for('activities.index') }}">Browse Activities</a>
+          {% endif %}
         </article>
 
         <!-- Recent Sessions -->
@@ -65,7 +71,26 @@
             <h2 class="card__title">Recent Offline Sessions</h2>
             <a class="text-sm font-semibold" href="{{ url_for('sessions.history_page') }}">View All →</a>
           </div>
-          <div id="dash-recent-list" class="stack-sm"></div>
+          <div id="dash-recent-list" class="stack-sm">
+            {% for item in dash.recent_sessions %}
+            <div class="challenge-row">
+              <div>
+                <div class="font-semibold">{{ item.title }}</div>
+                <div class="text-xs text-muted">{{ item.day_label }}</div>
+              </div>
+              <div style="display: flex; align-items: center; gap: 0.5rem;">
+                {% if item.category_slug %}
+                <span class="badge badge-cat-{{ item.category_slug }}">{{ item.category_name }}</span>
+                {% else %}
+                <span class="badge badge-neutral">Custom</span>
+                {% endif %}
+                <span class="badge badge-neutral tabular-nums">{{ item.duration }}</span>
+              </div>
+            </div>
+            {% else %}
+            <p class="text-sm text-muted">No completed sessions yet. Start your first offline session!</p>
+            {% endfor %}
+          </div>
         </article>
       </div>
 
@@ -74,14 +99,20 @@
         <article class="card challenge-spotlight">
           <div class="card__header">
             <span class="text-xs font-semibold text-muted">DAILY CHALLENGE</span>
-            <span id="dash-challenge-status" class="badge badge-warning">Pending</span>
+            {% if dash.challenge %}
+            <span id="dash-challenge-status" class="badge {{ 'badge-success' if dash.challenge.completed else 'badge-warning' }}">{{ 'Completed' if dash.challenge.completed else 'Pending' }}</span>
+            {% endif %}
           </div>
-          <h3 id="dash-challenge-title" style="margin-bottom: 0.5rem;">Eat One Meal Completely Screen-Free</h3>
-          <p id="dash-challenge-desc" class="text-sm">Leave your phone in another room or inside your bag during lunch or dinner.</p>
+          {% if dash.challenge %}
+          <h3 id="dash-challenge-title" style="margin-bottom: 0.5rem;">{{ dash.challenge.title }}</h3>
+          <p id="dash-challenge-desc" class="text-sm">{{ dash.challenge.description }}</p>
           <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem;">
-            <button id="dash-challenge-btn" type="button" class="btn btn-primary btn-sm">Mark Challenge Complete</button>
+            <a id="dash-challenge-btn" class="btn btn-primary btn-sm" href="{{ url_for('challenges.index') }}">View Challenge</a>
             <a class="text-xs font-semibold" href="{{ url_for('challenges.index') }}">All Challenges →</a>
           </div>
+          {% else %}
+          <p class="text-sm">No daily challenge is available yet.</p>
+          {% endif %}
         </article>
 
         <!-- Quick Access -->
@@ -109,9 +140,4 @@
       </div>
     </section>
   </div>
-{% endblock %}
-
-{% block scripts %}
-  <script src="{{ url_for('static', filename='js/sample-data.js') }}"></script>
-  <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
 {% endblock %}
