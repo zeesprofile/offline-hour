@@ -17,7 +17,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const totalSeconds = state.sessions.reduce((acc, s) => acc + s.durationSeconds, 0);
 
-    document.getElementById("dash-welcome-name").textContent = state.user.username;
+    // The welcome name is rendered by Flask from the logged-in user (dashboard.html),
+    // so it is intentionally NOT set from sample data here.
     document.getElementById("dash-today-date").textContent = new Date().toLocaleDateString(undefined, {
       weekday: "long",
       month: "long",
