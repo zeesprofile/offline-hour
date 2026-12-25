@@ -120,3 +120,29 @@ def delete_session(session_id, user_id):
     )
     db.commit()
     return cursor.rowcount > 0
+
+
+# ----- Totals (added in Step 7, used by the dashboard) --------------------
+
+def get_completed_totals(user_id):
+    """Return a row with `session_count` and `total_seconds` for this user.
+
+    Only completed sessions count. A user with none gets 0 and 0.
+    """
+    return get_db().execute(
+        "SELECT COUNT(*) AS session_count, "
+        "COALESCE(SUM(duration_seconds), 0) AS total_seconds "
+        "FROM offline_sessions WHERE user_id = ? AND status = 'completed'",
+        (user_id,),
+    ).fetchone()
+
+
+def get_completed_seconds_for_date(user_id, session_date):
+    """Return the user's completed offline seconds on one 'YYYY-MM-DD' date."""
+    row = get_db().execute(
+        "SELECT COALESCE(SUM(duration_seconds), 0) AS total_seconds "
+        "FROM offline_sessions "
+        "WHERE user_id = ? AND status = 'completed' AND session_date = ?",
+        (user_id, session_date),
+    ).fetchone()
+    return row["total_seconds"]
