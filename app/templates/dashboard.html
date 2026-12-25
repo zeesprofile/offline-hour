@@ -7,7 +7,7 @@
     <section class="page-header">
       <div>
         <p id="dash-today-date" class="text-xs font-semibold text-muted" style="margin-bottom: 0.35rem;">Today</p>
-        <h1 class="page-header__title">Welcome back, <span id="dash-welcome-name">Alex Rivera</span></h1>
+        <h1 class="page-header__title">Welcome back, <span id="dash-welcome-name">{{ g.user["username"] }}</span></h1>
         <p class="page-header__subtitle">Ready for an intentional break from notifications? Pick an activity and start your session.</p>
       </div>
       <a class="btn btn-primary btn-lg" href="{{ url_for('sessions.timer_page') }}">Start Offline Session</a>
