@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 
 {% block title %}Offline Activity Library — Offline Hour{% endblock %}
@@ -7,50 +8,140 @@
     <section class="page-header" style="margin-bottom: 0.5rem;">
       <div>
         <h1 class="page-header__title">Offline Activity Library</h1>
-        <p class="page-header__subtitle">Choose a restorative or productive screen-free activity and send it straight to your timer.</p>
+        <p class="page-header__subtitle">
+          Choose a restorative or productive screen-free activity and send it straight to your timer.
+        </p>
       </div>
-      <a class="btn btn-outline" href="{{ url_for('sessions.timer_page', activityId='custom') }}">Use Custom Activity</a>
+
+      <a class="btn btn-outline"
+         href="{{ url_for('sessions.timer_page', activityId='custom') }}">
+        Use Custom Activity
+      </a>
     </section>
 
     <!-- Filters Card -->
     <section class="card stack-sm" aria-label="Filter offline activities">
-      <div class="toolbar" style="margin-bottom: 0;">
-        <div>
-          <label class="sr-only" for="activity-search">Search activities</label>
-          <input
-            id="activity-search"
-            type="search"
-            class="form-input"
-            placeholder="Search activities (e.g., book, walk, flashcards, tea)..."
+      <form
+        id="activity-filter-form"
+        method="GET"
+        action="{{ url_for('activities.index') }}"
+      >
+        <div class="toolbar" style="margin-bottom: 0;">
+          <div>
+            <label class="sr-only" for="activity-search">Search activities</label>
+            <input
+              id="activity-search"
+              name="search"
+              type="search"
+              class="form-input"
+              placeholder="Search activities (e.g., book, walk, flashcards, tea)..."
+              value="{{ search_query }}"
+            >
+          </div>
+
+          <div>
+            <label class="sr-only" for="activity-duration-filter">
+              Duration filter
+            </label>
+            <select id="activity-duration-filter" class="form-select">
+              <option value="all">Any duration</option>
+              <option value="short">Quick (10–15 min)</option>
+              <option value="medium">Medium (20–30 min)</option>
+              <option value="long">Deep block (35+ min)</option>
+            </select>
+          </div>
+        </div>
+
+        {% if active_category != "all" %}
+          <input type="hidden" name="category" value="{{ active_category }}">
+        {% endif %}
+      </form>
+
+      <div id="category-pills" class="pill-group" role="group"
+           aria-label="Filter by category">
+
+        <a
+          class="filter-pill {% if active_category == 'all' %}is-active{% endif %}"
+          href="{{ url_for('activities.index', search=search_query or None) }}"
+        >
+          All Categories
+        </a>
+
+        {% for category in categories %}
+          <a
+            class="filter-pill {% if active_category == category['slug'] %}is-active{% endif %}"
+            href="{{ url_for(
+              'activities.index',
+              category=category['slug'],
+              search=search_query or None
+            ) }}"
           >
-        </div>
-        <div>
-          <label class="sr-only" for="activity-duration-filter">Duration filter</label>
-          <select id="activity-duration-filter" class="form-select">
-            <option value="all">Any duration</option>
-            <option value="short">Quick (10–15 min)</option>
-            <option value="medium">Medium (20–30 min)</option>
-            <option value="long">Deep block (35+ min)</option>
-          </select>
-        </div>
+            {{ category["name"] }}
+          </a>
+        {% endfor %}
       </div>
 
-      <div id="category-pills" class="pill-group" role="group" aria-label="Filter by category"></div>
-      <div id="activities-count" class="text-xs text-muted font-semibold"></div>
+      <div id="activities-count"
+           class="text-xs text-muted font-semibold"
+           aria-live="polite">
+        Showing {{ activities|length }} activities
+      </div>
     </section>
 
     <!-- Activity Cards Grid -->
-    <section id="activities-grid" class="grid grid-3" aria-label="Activity cards"></section>
+    <section id="activities-grid" class="grid grid-3"
+             aria-label="Activity cards">
 
-    <section id="activities-empty" class="empty-state" hidden>
+      {% for activity in activities %}
+        <article
+          class="card activity-card"
+          data-duration="{{ activity['estimated_minutes'] }}"
+        >
+          <div class="stack-sm">
+            <div class="activity-card__meta">
+              <span class="badge">
+                {{ activity["category_name"] }}
+              </span>
+
+              <span class="text-xs font-semibold text-muted">
+                ~{{ activity["estimated_minutes"] }} min
+              </span>
+            </div>
+
+            <h3>{{ activity["title"] }}</h3>
+
+            <p class="text-sm">{{ activity["description"] }}</p>
+          </div>
+
+          <div class="activity-card__footer">
+            <a
+              class="btn btn-primary btn-sm btn-block"
+              href="{{ url_for('sessions.timer_page', activityId=activity['id']) }}"
+            >
+              Select &amp; Start Timer
+            </a>
+          </div>
+        </article>
+      {% endfor %}
+    </section>
+
+    <section id="activities-empty" class="empty-state"
+             {% if activities %}hidden{% endif %}>
       <h3>No activities matched your filters</h3>
-      <p class="text-sm">Try clearing your search keyword or selecting "All Categories".</p>
-      <button id="reset-activity-filters" type="button" class="btn btn-primary btn-sm">Reset Filters</button>
+      <p class="text-sm">
+        Try clearing your search keyword or selecting "All Categories".
+      </p>
+
+      <a
+        href="{{ url_for('activities.index') }}"
+        class="btn btn-primary btn-sm"
+      >
+        Reset Filters
+      </a>
     </section>
   </div>
 {% endblock %}
 
 {% block scripts %}
-  <script src="{{ url_for('static', filename='js/sample-data.js') }}"></script>
   <script src="{{ url_for('static', filename='js/activities.js') }}"></script>
 {% endblock %}
