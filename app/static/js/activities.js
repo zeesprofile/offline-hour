@@ -1,4 +1,3 @@
-
 /* ==========================================================================
    Offline Hour — Database Activity Library Filtering
    ========================================================================== */
@@ -76,6 +75,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Duration filtering stays in the browser.
   durationSelect.addEventListener("change", renderActivities);
+
+  // After a search reload, put the cursor back at the end of the search box
+  // so the user can keep typing.
+  if (new URLSearchParams(window.location.search).has("search")) {
+    searchInput.focus();
+    const end = searchInput.value.length;
+    searchInput.setSelectionRange(end, end);
+  }
 
   renderActivities();
 });
