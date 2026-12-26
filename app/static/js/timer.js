@@ -1,16 +1,27 @@
 /* ==========================================================================
-   Offline Hour — Timestamp-Anchored Offline Timer (Step 3 Frontend Preview)
-   Persists active timer state in localStorage so page refreshes preserve time.
-   In Step 8, this connects to SQLite endpoints (/api/sessions/...).
+   Offline Hour — Offline Timer (Step 8: database-backed)
+   The server owns the session and the clock. This script only shows it.
+   Every change is sent to /api/sessions/... and the screen updates only
+   after the server confirms.
    ========================================================================== */
 
 document.addEventListener("DOMContentLoaded", () => {
-  const sample = window.OfflineHourSample;
   const ui = window.OfflineHourUI;
-  if (!sample || !ui) return;
+  const appEl = document.getElementById("timer-app");
+  if (!ui || !appEl) return;
 
-  const ACTIVE_TIMER_KEY = "offline_hour_active_timer_v1";
+  const csrfToken = appEl.dataset.csrfToken || "";
+  const preselected = appEl.dataset.preselected || "";
   const RING_CIRCUMFERENCE = 2 * Math.PI * 106; // r = 106
+  const MAX_NOTES_LENGTH = 1000;
+  const SUMMARY_MODAL_ID = "timer-summary-modal";
+
+  // The old preview stored a timer in the browser. Remove that leftover.
+  try {
+    localStorage.removeItem("offline_hour_active_timer_v1");
+  } catch (_err) {
+    // Ignore storage problems
+  }
 
   const activitySelect = document.getElementById("timer-activity-select");
   const customWrap = document.getElementById("custom-activity-wrap");
@@ -30,15 +41,22 @@ document.addEventListener("DOMContentLoaded", () => {
   const endBtn = document.getElementById("btn-timer-end");
   const discardBtn = document.getElementById("btn-timer-discard");
 
+  const summaryModalEl = document.getElementById(SUMMARY_MODAL_ID);
   const summaryDurationEl = document.getElementById("summary-duration");
   const summaryPausedEl = document.getElementById("summary-paused");
   const summaryActivityEl = document.getElementById("summary-activity");
   const summaryNotesInput = document.getElementById("summary-notes");
   const saveSummaryBtn = document.getElementById("btn-save-summary");
 
-  let tickHandle = null;
+  const controlButtons = [startBtn, pauseBtn, resumeBtn, endBtn, discardBtn, saveSummaryBtn];
+
+  let currentSession = null; // the open session as the SERVER last described it
+  let syncedAtMs = 0; // when this browser received that description
   let selectedTargetMinutes = 25;
-  let pendingSummary = null;
+  let tickHandle = null;
+  let busy = false;
+
+  if (summaryNotesInput) summaryNotesInput.maxLength = MAX_NOTES_LENGTH;
 
   // Setup ring stroke geometry
   if (ringProgress) {
@@ -46,84 +64,159 @@ document.addEventListener("DOMContentLoaded", () => {
     ringProgress.style.strokeDashoffset = String(RING_CIRCUMFERENCE);
   }
 
-  // Populate activity dropdown
-  function populateActivities() {
-    sample.ACTIVITIES.forEach((act) => {
-      const opt = document.createElement("option");
-      opt.value = String(act.id);
-      opt.textContent = `${act.title} (~${act.estimatedMinutes}m)`;
-      activitySelect.appendChild(opt);
+  /* ----------------------------- API helper ----------------------------- */
+
+  async function api(method, url, body) {
+    const options = {
+      method,
+      credentials: "same-origin",
+      cache: "no-store",
+      headers: { Accept: "application/json", "X-CSRFToken": csrfToken },
+    };
+    if (body !== undefined) {
+      options.headers["Content-Type"] = "application/json";
+      options.body = JSON.stringify(body);
+    }
+
+    let response;
+    try {
+      response = await fetch(url, options);
+    } catch (_err) {
+      const networkError = new Error("Could not reach the server. Check your connection.");
+      networkError.httpStatus = 0;
+      throw networkError;
+    }
+
+    let data = null;
+    try {
+      data = await response.json();
+    } catch (_err) {
+      data = null;
+    }
+
+    if (!response.ok || !data || data.status !== "ok") {
+      const error = new Error((data && data.message) || `Request failed (${response.status}).`);
+      error.httpStatus = response.status;
+      error.payload = data;
+      throw error;
+    }
+    return data;
+  }
+
+  function handleError(err, fallback) {
+    if (err.httpStatus === 401) {
+      window.location.href = "/login";
+      return;
+    }
+    ui.showToast(err.message || fallback || "Something went wrong.");
+  }
+
+  /* --------------------------- busy / double click ---------------------- */
+
+  function setBusy(flag) {
+    busy = flag;
+    controlButtons.forEach((btn) => {
+      if (btn) btn.disabled = flag;
     });
-    const customOpt = document.createElement("option");
-    customOpt.value = "custom";
-    customOpt.textContent = "+ Custom / Free Offline Activity";
-    activitySelect.appendChild(customOpt);
-
-    // Check URL query parameter ?activityId=
-    const params = new URLSearchParams(window.location.search);
-    const paramId = params.get("activityId");
-    if (paramId === "custom") {
-      activitySelect.value = "custom";
-      customWrap.hidden = false;
-    } else if (paramId && sample.ACTIVITIES.some((a) => String(a.id) === paramId)) {
-      activitySelect.value = paramId;
-      const found = sample.ACTIVITIES.find((a) => String(a.id) === paramId);
-      if (found) setTargetMinutes(found.estimatedMinutes);
-    }
   }
 
-  function loadTimerState() {
+  async function runAction(action) {
+    if (busy) return;
+    setBusy(true);
     try {
-      const raw = localStorage.getItem(ACTIVE_TIMER_KEY);
-      return raw ? JSON.parse(raw) : null;
-    } catch (_err) {
-      return null;
+      await action();
+    } finally {
+      setBusy(false);
     }
   }
 
-  function saveTimerState(state) {
-    try {
-      if (!state) {
-        localStorage.removeItem(ACTIVE_TIMER_KEY);
-      } else {
-        localStorage.setItem(ACTIVE_TIMER_KEY, JSON.stringify(state));
-      }
-    } catch (_err) {
-      // Ignore storage failures
-    }
+  /* --------------------------- time from the server --------------------- */
+
+  function currentElapsed() {
+    if (!currentSession) return 0;
+    let seconds = currentSession.elapsed_seconds;
+    if (currentSession.status === "active") seconds += (Date.now() - syncedAtMs) / 1000;
+    return Math.max(0, Math.floor(seconds));
   }
 
-  function setTargetMinutes(mins) {
-    selectedTargetMinutes = Math.max(0, Number(mins) || 0);
+  function currentPaused() {
+    if (!currentSession) return 0;
+    let seconds = currentSession.total_paused_seconds;
+    if (currentSession.status === "paused") seconds += (Date.now() - syncedAtMs) / 1000;
+    return Math.max(0, Math.floor(seconds));
+  }
+
+  function localDateString() {
+    const d = new Date();
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  }
+
+  /* ------------------------------ setup inputs -------------------------- */
+
+  function highlightPreset() {
     presetBtns.forEach((btn) => {
       const val = Number(btn.getAttribute("data-preset-minutes"));
       btn.classList.toggle("is-active", val === selectedTargetMinutes);
     });
+  }
+
+  function setTargetMinutes(mins) {
+    selectedTargetMinutes = Math.min(480, Math.max(0, Math.floor(Number(mins) || 0)));
+    highlightPreset();
     if (customMinutesInput) {
       customMinutesInput.value = selectedTargetMinutes > 0 ? String(selectedTargetMinutes) : "";
     }
-    if (!loadTimerState()) {
-      renderIdleDisplay();
+    if (!currentSession) renderIdleDisplay();
+  }
+
+  function selectedOption() {
+    return activitySelect.options[activitySelect.selectedIndex] || null;
+  }
+
+  function selectedActivityTitle() {
+    if (activitySelect.value === "custom") {
+      return (customInput.value || "").trim() || "Free Offline Focus";
+    }
+    const opt = selectedOption();
+    return opt ? opt.dataset.title || opt.textContent : "Offline activity";
+  }
+
+  function buildStartPayload() {
+    const payload = {
+      target_minutes: selectedTargetMinutes,
+      session_date: localDateString(),
+    };
+    if (activitySelect.value === "custom") {
+      payload.activity_id = null;
+      payload.custom_activity_name = (customInput.value || "").trim();
+    } else {
+      payload.activity_id = Number(activitySelect.value);
+    }
+    return payload;
+  }
+
+  // Make the setup panel match a session restored from the server.
+  function syncInputsToSession(session) {
+    const hasOption =
+      session.activity_id !== null &&
+      Array.from(activitySelect.options).some((o) => o.value === String(session.activity_id));
+    if (hasOption) {
+      activitySelect.value = String(session.activity_id);
+      customWrap.hidden = true;
+    } else {
+      activitySelect.value = "custom";
+      customWrap.hidden = false;
+      customInput.value = session.title;
+    }
+    selectedTargetMinutes = session.target_minutes;
+    highlightPreset();
+    if (customMinutesInput) {
+      customMinutesInput.value = selectedTargetMinutes > 0 ? String(selectedTargetMinutes) : "";
     }
   }
 
-  function getSelectedActivityDetails() {
-    const val = activitySelect.value;
-    if (val === "custom") {
-      const name = (customInput.value || "").trim() || "Free Offline Focus";
-      return { id: null, title: name, category: "productivity" };
-    }
-    const found = sample.ACTIVITIES.find((a) => String(a.id) === val) || sample.ACTIVITIES[0];
-    return { id: found.id, title: found.title, category: found.category };
-  }
-
-  function computeElapsedSeconds(state) {
-    if (!state) return 0;
-    const now = Date.now();
-    const referenceEnd = state.status === "paused" && state.pausedAtMs ? state.pausedAtMs : now;
-    const activeMs = referenceEnd - state.startedAtMs - (state.pausedMs || 0);
-    return Math.max(0, Math.floor(activeMs / 1000));
-  }
+  /* ------------------------------- display ------------------------------ */
 
   function updateRing(elapsedSeconds, targetMinutes) {
     if (!ringProgress) return;
@@ -133,26 +226,8 @@ document.addEventListener("DOMContentLoaded", () => {
       ringProgress.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - cyclePct));
       return;
     }
-    const targetSec = targetMinutes * 60;
-    const ratio = Math.min(1, elapsedSeconds / targetSec);
+    const ratio = Math.min(1, elapsedSeconds / (targetMinutes * 60));
     ringProgress.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - ratio));
-  }
-
-  function renderIdleDisplay() {
-    statusBadge.textContent = "Ready";
-    statusBadge.className = "badge badge-neutral";
-    const act = getSelectedActivityDetails();
-    activeActivityLabel.textContent = act.title;
-
-    if (selectedTargetMinutes > 0) {
-      clockEl.textContent = ui.formatDurationClock(selectedTargetMinutes * 60);
-      modeSubEl.textContent = `Countdown target: ${selectedTargetMinutes} min`;
-    } else {
-      clockEl.textContent = "00:00";
-      modeSubEl.textContent = "Open stopwatch mode (no time limit)";
-    }
-    updateRing(0, selectedTargetMinutes);
-    toggleControls("idle");
   }
 
   function toggleControls(status) {
@@ -172,18 +247,39 @@ document.addEventListener("DOMContentLoaded", () => {
     presetBtns.forEach((b) => (b.disabled = !idle));
   }
 
+  function renderIdleDisplay() {
+    statusBadge.textContent = "Ready";
+    statusBadge.className = "badge badge-neutral";
+    activeActivityLabel.textContent = selectedActivityTitle();
+
+    if (selectedTargetMinutes > 0) {
+      clockEl.textContent = ui.formatDurationClock(selectedTargetMinutes * 60);
+      modeSubEl.textContent = `Countdown target: ${selectedTargetMinutes} min`;
+    } else {
+      clockEl.textContent = "00:00";
+      modeSubEl.textContent = "Open stopwatch mode (no time limit)";
+    }
+    updateRing(0, selectedTargetMinutes);
+    toggleControls("idle");
+  }
+
+  function updateSummary() {
+    summaryDurationEl.textContent = ui.formatDurationClock(currentElapsed());
+    summaryPausedEl.textContent = `${currentPaused()}s`;
+  }
+
   function renderTick() {
-    const state = loadTimerState();
-    if (!state) {
+    if (!currentSession) {
       stopTicker();
       renderIdleDisplay();
       return;
     }
 
-    const elapsedSec = computeElapsedSeconds(state);
-    activeActivityLabel.textContent = state.activityTitle;
+    const session = currentSession;
+    const elapsedSec = currentElapsed();
+    activeActivityLabel.textContent = session.title;
 
-    if (state.status === "paused") {
+    if (session.status === "paused") {
       statusBadge.textContent = "Paused";
       statusBadge.className = "badge badge-warning";
     } else {
@@ -191,21 +287,22 @@ document.addEventListener("DOMContentLoaded", () => {
       statusBadge.className = "badge badge-success";
     }
 
-    if (state.targetMinutes > 0) {
-      const targetSec = state.targetMinutes * 60;
-      const remaining = Math.max(0, targetSec - elapsedSec);
+    if (session.target_minutes > 0) {
+      const remaining = Math.max(0, session.target_minutes * 60 - elapsedSec);
       clockEl.textContent = ui.formatDurationClock(remaining);
       modeSubEl.textContent =
         remaining === 0
           ? `Goal reached! Elapsed: ${ui.formatDurationClock(elapsedSec)}`
-          : `Elapsed: ${ui.formatDurationClock(elapsedSec)} of ${state.targetMinutes}m`;
+          : `Elapsed: ${ui.formatDurationClock(elapsedSec)} of ${session.target_minutes}m`;
     } else {
       clockEl.textContent = ui.formatDurationClock(elapsedSec);
       modeSubEl.textContent = "Open stopwatch mode — click End & Save when finished";
     }
 
-    updateRing(elapsedSec, state.targetMinutes);
-    toggleControls(state.status);
+    updateRing(elapsedSec, session.target_minutes);
+    toggleControls(session.status);
+
+    if (summaryModalEl && summaryModalEl.classList.contains("is-open")) updateSummary();
   }
 
   function startTicker() {
@@ -221,19 +318,62 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // Event Listeners
-  activitySelect?.addEventListener("change", () => {
+  /* --------------------------- session state ---------------------------- */
+
+  function applySession(session) {
+    currentSession = session;
+    syncedAtMs = Date.now();
+    syncInputsToSession(session);
+    startTicker();
+  }
+
+  function clearSession() {
+    currentSession = null;
+    stopTicker();
+    ui.closeModal(SUMMARY_MODAL_ID);
+    renderIdleDisplay();
+  }
+
+  async function restoreFromServer() {
+    try {
+      const data = await api("GET", "/api/sessions/current");
+      if (data.session) {
+        applySession(data.session);
+      } else {
+        clearSession();
+      }
+    } catch (err) {
+      handleError(err, "Could not load your current session.");
+    }
+  }
+
+  // Send a pause/resume/complete/cancel request for the current session.
+  async function sessionAction(path, body, onSuccess) {
+    try {
+      const data = await api("POST", `/api/sessions/${currentSession.id}/${path}`, body);
+      onSuccess(data);
+    } catch (err) {
+      handleError(err);
+      // The session is gone or in a different state (for example, changed in
+      // another tab). Ask the server what is true now.
+      if (err.httpStatus === 404 || err.httpStatus === 409) await restoreFromServer();
+    }
+  }
+
+  /* ------------------------------ listeners ----------------------------- */
+
+  activitySelect.addEventListener("change", () => {
     const isCustom = activitySelect.value === "custom";
     customWrap.hidden = !isCustom;
     if (!isCustom) {
-      const found = sample.ACTIVITIES.find((a) => String(a.id) === activitySelect.value);
-      if (found) setTargetMinutes(found.estimatedMinutes);
+      const opt = selectedOption();
+      if (opt && opt.dataset.minutes) setTargetMinutes(Number(opt.dataset.minutes));
     }
-    if (!loadTimerState()) renderIdleDisplay();
+    if (!currentSession) renderIdleDisplay();
   });
 
-  customInput?.addEventListener("input", () => {
-    if (!loadTimerState()) renderIdleDisplay();
+  customInput.addEventListener("input", () => {
+    if (!currentSession) renderIdleDisplay();
   });
 
   presetBtns.forEach((btn) => {
@@ -242,120 +382,116 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  customMinutesInput?.addEventListener("input", () => {
+  customMinutesInput.addEventListener("input", () => {
     const val = parseInt(customMinutesInput.value, 10);
     if (!Number.isNaN(val) && val >= 0) {
       selectedTargetMinutes = Math.min(480, val);
       presetBtns.forEach((btn) => btn.classList.remove("is-active"));
-      if (!loadTimerState()) renderIdleDisplay();
+      if (!currentSession) renderIdleDisplay();
     }
   });
 
-  startBtn?.addEventListener("click", () => {
-    const act = getSelectedActivityDetails();
-    const state = {
-      status: "active",
-      activityId: act.id,
-      activityTitle: act.title,
-      category: act.category,
-      targetMinutes: selectedTargetMinutes,
-      startedAtMs: Date.now(),
-      pausedAtMs: null,
-      pausedMs: 0,
-    };
-    saveTimerState(state);
-    startTicker();
-    ui.showToast("Offline session started — put your phone away!");
-  });
+  startBtn.addEventListener("click", () =>
+    runAction(async () => {
+      if (currentSession) return;
+      try {
+        const data = await api("POST", "/api/sessions/start", buildStartPayload());
+        applySession(data.session);
+        ui.showToast("Offline session started — put your phone away!");
+      } catch (err) {
+        if (err.httpStatus === 409 && err.payload && err.payload.session) {
+          applySession(err.payload.session);
+          ui.showToast("You already had a session in progress, so it was restored.");
+        } else {
+          handleError(err, "Could not start the session.");
+        }
+      }
+    })
+  );
 
-  pauseBtn?.addEventListener("click", () => {
-    const state = loadTimerState();
-    if (!state || state.status !== "active") return;
-    state.status = "paused";
-    state.pausedAtMs = Date.now();
-    saveTimerState(state);
-    renderTick();
-    ui.showToast("Session paused.");
-  });
+  pauseBtn.addEventListener("click", () =>
+    runAction(async () => {
+      if (!currentSession) return;
+      await sessionAction("pause", undefined, (data) => {
+        applySession(data.session);
+        ui.showToast("Session paused.");
+      });
+    })
+  );
 
-  resumeBtn?.addEventListener("click", () => {
-    const state = loadTimerState();
-    if (!state || state.status !== "paused") return;
-    const pauseDelta = Date.now() - (state.pausedAtMs || Date.now());
-    state.pausedMs = (state.pausedMs || 0) + Math.max(0, pauseDelta);
-    state.pausedAtMs = null;
-    state.status = "active";
-    saveTimerState(state);
-    renderTick();
-    ui.showToast("Session resumed.");
-  });
+  resumeBtn.addEventListener("click", () =>
+    runAction(async () => {
+      if (!currentSession) return;
+      await sessionAction("resume", undefined, (data) => {
+        applySession(data.session);
+        ui.showToast("Session resumed.");
+      });
+    })
+  );
 
-  endBtn?.addEventListener("click", () => {
-    const state = loadTimerState();
-    if (!state) return;
+  endBtn.addEventListener("click", () =>
+    runAction(async () => {
+      if (!currentSession) return;
+      // Ask the server for the latest state so the summary is accurate.
+      try {
+        const data = await api("GET", "/api/sessions/current");
+        if (!data.session) {
+          clearSession();
+          ui.showToast("That session has already ended.");
+          return;
+        }
+        applySession(data.session);
+      } catch (err) {
+        handleError(err, "Could not load the session summary.");
+        return;
+      }
+      summaryActivityEl.textContent = currentSession.title;
+      summaryNotesInput.value = "";
+      updateSummary();
+      ui.openModal(SUMMARY_MODAL_ID);
+    })
+  );
 
-    let totalPausedMs = state.pausedMs || 0;
-    if (state.status === "paused" && state.pausedAtMs) {
-      totalPausedMs += Math.max(0, Date.now() - state.pausedAtMs);
-    }
-    const elapsedSec = computeElapsedSeconds(state);
-    const pausedSec = Math.round(totalPausedMs / 1000);
+  saveSummaryBtn.addEventListener("click", () =>
+    runAction(async () => {
+      if (!currentSession) return;
+      const notes = (summaryNotesInput.value || "").trim();
+      if (notes.length > MAX_NOTES_LENGTH) {
+        ui.showToast(`Notes must be at most ${MAX_NOTES_LENGTH} characters.`);
+        return;
+      }
+      // Only the notes are sent. The server works out the times itself.
+      await sessionAction("complete", { notes }, (data) => {
+        const saved = data.session;
+        ui.closeModal(SUMMARY_MODAL_ID);
+        clearSession();
+        ui.showToast(`Session saved: ${ui.formatDurationClock(saved.duration_seconds)} offline.`);
+      });
+    })
+  );
 
-    pendingSummary = {
-      state,
-      elapsedSec,
-      pausedSec,
-    };
+  discardBtn.addEventListener("click", () =>
+    runAction(async () => {
+      if (!currentSession) return;
+      await sessionAction("cancel", undefined, () => {
+        clearSession();
+        ui.showToast("Session discarded.");
+      });
+    })
+  );
 
-    summaryDurationEl.textContent = ui.formatDurationClock(elapsedSec);
-    summaryPausedEl.textContent = `${pausedSec}s`;
-    summaryActivityEl.textContent = state.activityTitle;
-    summaryNotesInput.value = "";
-    ui.openModal("timer-summary-modal");
-  });
+  /* -------------------------------- boot -------------------------------- */
 
-  saveSummaryBtn?.addEventListener("click", () => {
-    if (!pendingSummary) return;
-    const { state, elapsedSec, pausedSec } = pendingSummary;
-    const endDate = new Date();
-    const startDate = new Date(state.startedAtMs);
-    const fmt = (d) =>
-      d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-
-    sample.addCompletedSession({
-      id: Date.now(),
-      date: endDate.toISOString().slice(0, 10),
-      displayDate: "Today",
-      timeRange: `${fmt(startDate)} - ${fmt(endDate)}`,
-      activityId: state.activityId,
-      activityTitle: state.activityTitle,
-      category: state.category,
-      durationSeconds: Math.max(1, elapsedSec),
-      pausedSeconds: pausedSec,
-      notes: (summaryNotesInput.value || "").trim() || "Completed an offline session.",
-    });
-
-    pendingSummary = null;
-    saveTimerState(null);
-    stopTicker();
-    ui.closeModal("timer-summary-modal");
-    renderIdleDisplay();
-    ui.showToast("Session saved to sample History!");
-  });
-
-  discardBtn?.addEventListener("click", () => {
-    saveTimerState(null);
-    stopTicker();
-    renderIdleDisplay();
-    ui.showToast("Session discarded.");
-  });
-
-  // Boot
-  populateActivities();
-  const existing = loadTimerState();
-  if (existing) {
-    startTicker();
-  } else {
-    renderIdleDisplay();
+  if (preselected === "custom") {
+    activitySelect.value = "custom";
+    customWrap.hidden = false;
+  } else if (preselected) {
+    const opt = Array.from(activitySelect.options).find((o) => o.value === preselected);
+    if (opt && opt.dataset.minutes) setTargetMinutes(Number(opt.dataset.minutes));
   }
+  highlightPreset();
+  renderIdleDisplay();
+
+  // Buttons stay disabled until we know whether a session is already open.
+  runAction(restoreFromServer);
 });
