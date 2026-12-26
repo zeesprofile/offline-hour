@@ -3,7 +3,7 @@
 {% block title %}Offline Timer — Offline Hour{% endblock %}
 
 {% block content %}
-  <div class="container stack-md">
+  <div class="container stack-md" id="timer-app" data-csrf-token="{{ csrf_token() }}" data-preselected="{{ selected_value }}">
     <section class="page-header" style="margin-bottom: 0.5rem;">
       <div>
         <h1 class="page-header__title">Offline Focus Timer</h1>
@@ -47,7 +47,12 @@
 
         <div class="form-group" style="margin-bottom: 0;">
           <label class="form-label" for="timer-activity-select">Offline Activity</label>
-          <select id="timer-activity-select" class="form-select"></select>
+          <select id="timer-activity-select" class="form-select">
+            {% for a in activities %}
+            <option value="{{ a['id'] }}" data-minutes="{{ a['estimated_minutes'] }}" data-title="{{ a['title'] }}"{% if selected_value == a['id']|string %} selected{% endif %}>{{ a['title'] }} (~{{ a['estimated_minutes'] }}m)</option>
+            {% endfor %}
+            <option value="custom"{% if selected_value == 'custom' %} selected{% endif %}>+ Custom / Free Offline Activity</option>
+          </select>
         </div>
 
         <div id="custom-activity-wrap" class="form-group" style="margin-bottom: 0;" hidden>
@@ -126,6 +131,5 @@
 {% endblock %}
 
 {% block scripts %}
-  <script src="{{ url_for('static', filename='js/sample-data.js') }}"></script>
   <script src="{{ url_for('static', filename='js/timer.js') }}"></script>
 {% endblock %}
