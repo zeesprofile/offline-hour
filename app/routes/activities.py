@@ -1,34 +1,39 @@
-
 """Activity library page route."""
 
 from flask import Blueprint, g, render_template, request
 
-from app.models.activity import list_activities, list_categories
+from app.models import activity as activity_model
 from app.security import login_required
 
 activities_bp = Blueprint("activities", __name__)
+
+MAX_SEARCH_LENGTH = 100
 
 
 @activities_bp.get("/activities")
 @login_required
 def index():
-    """Render the activity library using the logged-in user's database data."""
+    """Show default activities plus the logged-in user's own custom ones."""
+    categories = activity_model.list_categories()
 
-    category_slug = request.args.get("category", "").strip() or None
-    search_query = request.args.get("search", "").strip() or None
+    # Only accept a category that really exists; otherwise show everything.
+    valid_slugs = {category["slug"] for category in categories}
+    active_category = request.args.get("category", "all").strip()
+    if active_category not in valid_slugs:
+        active_category = "all"
 
-    categories = list_categories()
+    search_query = request.args.get("search", "").strip()[:MAX_SEARCH_LENGTH]
 
-    activities = list_activities(
-        user_id=g.user["id"],
-        category_slug=category_slug,
-        search=search_query,
+    activities = activity_model.list_activities(
+        user_id=g.user["id"],  # always the logged-in user, never from the URL
+        category_slug=None if active_category == "all" else active_category,
+        search=search_query or None,
     )
 
     return render_template(
         "activities.html",
         categories=categories,
         activities=activities,
-        active_category=category_slug or "all",
-        search_query=search_query or "",
+        active_category=active_category,
+        search_query=search_query,
     )
