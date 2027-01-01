@@ -1,29 +1,23 @@
 /* ==========================================================================
-   Offline Hour — Daily Challenges Controller (Sample Data Preview)
+   Offline Hour — Daily Challenges (Step 9: database-backed)
+   The server decides the challenge and the date. This script only sends the
+   toggle request and updates the screen after the server confirms.
    ========================================================================== */
 
 document.addEventListener("DOMContentLoaded", () => {
-  const sample = window.OfflineHourSample;
   const ui = window.OfflineHourUI;
-  if (!sample || !ui) return;
+  const appEl = document.getElementById("challenges-app");
+  const toggleBtn = document.getElementById("challenge-toggle-btn");
+  if (!ui || !appEl || !toggleBtn) return;
 
-  function renderChallenges() {
-    const state = sample.getState();
-    const ch = state.dailyChallenge;
-    const cat = sample.getCategoryMeta(ch.category);
+  const csrfToken = appEl.dataset.csrfToken || "";
+  const statusBadge = document.getElementById("challenge-status-badge");
+  const countBadge = document.getElementById("challenge-completed-count");
+  const logStatus = document.getElementById("challenge-log-today-status");
+  let busy = false;
 
-    document.getElementById("challenge-title").textContent = ch.title;
-    document.getElementById("challenge-desc").textContent = ch.description;
-    document.getElementById("challenge-time").textContent = `~${ch.suggestedMinutes} min`;
-
-    const catBadge = document.getElementById("challenge-category");
-    catBadge.textContent = cat.name;
-    catBadge.className = `badge ${cat.badgeClass}`;
-
-    const statusBadge = document.getElementById("challenge-status-badge");
-    const toggleBtn = document.getElementById("challenge-toggle-btn");
-
-    if (ch.completedToday) {
+  function showState(completed) {
+    if (completed) {
       statusBadge.textContent = "Completed Today";
       statusBadge.className = "badge badge-success";
       toggleBtn.textContent = "Undo Completion";
@@ -34,58 +28,58 @@ document.addEventListener("DOMContentLoaded", () => {
       toggleBtn.textContent = "Mark Challenge Complete";
       toggleBtn.className = "btn btn-primary";
     }
-
-    // History log
-    const completedCount = state.challengeHistory.filter((c) => c.completed).length;
-    document.getElementById("challenge-completed-count").textContent = `${completedCount} of ${state.challengeHistory.length} days`;
-
-    const listEl = document.getElementById("challenge-history-list");
-    listEl.innerHTML = "";
-
-    state.challengeHistory.forEach((item) => {
-      const cMeta = sample.getCategoryMeta(item.category);
-      const row = document.createElement("div");
-      row.className = "challenge-row";
-
-      const left = document.createElement("div");
-      const title = document.createElement("div");
-      title.className = "font-semibold";
-      title.textContent = item.title;
-
-      const sub = document.createElement("div");
-      sub.className = "text-xs text-muted";
-      sub.textContent = item.dateLabel;
-
-      left.append(title, sub);
-
-      const right = document.createElement("div");
-      right.style.display = "flex";
-      right.style.alignItems = "center";
-      right.style.gap = "0.5rem";
-
-      const cBadge = document.createElement("span");
-      cBadge.className = `badge ${cMeta.badgeClass}`;
-      cBadge.textContent = cMeta.name;
-
-      const status = document.createElement("span");
-      status.className = `badge ${item.completed ? "badge-success" : "badge-neutral"}`;
-      status.textContent = item.completed ? "Completed" : item.isToday ? "Pending" : "Missed";
-
-      right.append(cBadge, status);
-      row.append(left, right);
-      listEl.appendChild(row);
-    });
+    if (logStatus) {
+      logStatus.textContent = completed ? "Completed" : "Pending";
+      logStatus.className = `badge ${completed ? "badge-success" : "badge-neutral"}`;
+    }
   }
 
-  document.getElementById("challenge-toggle-btn")?.addEventListener("click", () => {
-    const nextState = sample.toggleTodayChallenge();
-    renderChallenges();
-    ui.showToast(
-      nextState.dailyChallenge.completedToday
-        ? "Great job! Today's Daily Challenge is complete."
-        : "Challenge status reset to pending."
-    );
-  });
+  toggleBtn.addEventListener("click", async () => {
+    if (busy) return;
+    busy = true;
+    toggleBtn.disabled = true;
 
-  renderChallenges();
+    try {
+      let response;
+      try {
+        response = await fetch("/api/challenges/today/toggle", {
+          method: "POST",
+          credentials: "same-origin",
+          cache: "no-store",
+          headers: { Accept: "application/json", "X-CSRFToken": csrfToken },
+        });
+      } catch (_err) {
+        ui.showToast("Could not reach the server. Check your connection.");
+        return;
+      }
+
+      if (response.status === 401) {
+        window.location.href = "/login";
+        return;
+      }
+
+      let data = null;
+      try {
+        data = await response.json();
+      } catch (_err) {
+        data = null;
+      }
+
+      if (!response.ok || !data || data.status !== "ok") {
+        ui.showToast((data && data.message) || "Could not update the challenge.");
+        return;
+      }
+
+      showState(data.completed);
+      countBadge.textContent = `${data.completed_count} of ${data.total_days} days`;
+      ui.showToast(
+        data.completed
+          ? "Great job! Today's Daily Challenge is complete."
+          : "Challenge status reset to pending."
+      );
+    } finally {
+      busy = false;
+      toggleBtn.disabled = false;
+    }
+  });
 });
