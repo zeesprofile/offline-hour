@@ -3,35 +3,43 @@
 {% block title %}Daily Challenges — Offline Hour{% endblock %}
 
 {% block content %}
-  <div class="container stack-lg">
+  <div class="container stack-lg" id="challenges-app" data-csrf-token="{{ csrf_token() }}">
     <section class="page-header" style="margin-bottom: 0;">
       <div>
         <h1 class="page-header__title">Daily Offline Challenges</h1>
         <p class="page-header__subtitle">Small, meaningful screen-free habits rotated each day to strengthen phone-free awareness.</p>
       </div>
-      <span id="challenge-completed-count" class="badge badge-primary">5 of 7 days</span>
+      <span id="challenge-completed-count" class="badge badge-primary">{{ page.completed_count }} of {{ page.log|length }} days</span>
     </section>
 
     <!-- Featured Today's Challenge -->
     <article class="card challenge-spotlight stack-md" aria-label="Today's featured challenge">
+      {% if page.today %}
       <div class="card__header" style="margin-bottom: 0;">
         <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem;">
           <span class="text-xs font-semibold text-muted">TODAY'S CHALLENGE</span>
-          <span id="challenge-category" class="badge badge-cat-relaxation">Relaxation</span>
-          <span id="challenge-time" class="badge badge-neutral">~25 min</span>
+          {% if page.today.category_slug %}
+          <span id="challenge-category" class="badge badge-cat-{{ page.today.category_slug }}">{{ page.today.category_name }}</span>
+          {% else %}
+          <span id="challenge-category" class="badge badge-neutral">General</span>
+          {% endif %}
+          <span id="challenge-time" class="badge badge-neutral">~{{ page.today.suggested_minutes }} min</span>
         </div>
-        <span id="challenge-status-badge" class="badge badge-warning">Pending</span>
+        <span id="challenge-status-badge" class="badge {{ 'badge-success' if page.today.completed else 'badge-warning' }}">{{ 'Completed Today' if page.today.completed else 'Pending' }}</span>
       </div>
 
       <div>
-        <h2 id="challenge-title" style="margin-bottom: 0.5rem;">Eat One Meal Completely Screen-Free</h2>
-        <p id="challenge-desc" style="margin-bottom: 0;">Leave your phone in another room or inside your bag during lunch or dinner.</p>
+        <h2 id="challenge-title" style="margin-bottom: 0.5rem;">{{ page.today.title }}</h2>
+        <p id="challenge-desc" style="margin-bottom: 0;">{{ page.today.description }}</p>
       </div>
 
       <div style="display: flex; flex-wrap: wrap; gap: 0.75rem;">
-        <button id="challenge-toggle-btn" type="button" class="btn btn-primary">Mark Challenge Complete</button>
+        <button id="challenge-toggle-btn" type="button" class="btn {{ 'btn-secondary' if page.today.completed else 'btn-primary' }}">{{ 'Undo Completion' if page.today.completed else 'Mark Challenge Complete' }}</button>
         <a class="btn btn-outline" href="{{ url_for('sessions.timer_page') }}">Pair With Offline Timer</a>
       </div>
+      {% else %}
+      <p class="text-sm">No daily challenge is available yet.</p>
+      {% endif %}
     </article>
 
     <!-- Past 7 Days Challenge Log -->
@@ -40,12 +48,30 @@
         <h2 class="card__title">7-Day Challenge Log</h2>
         <span class="text-xs text-muted">One new prompt every day</span>
       </div>
-      <div id="challenge-history-list" class="stack-sm"></div>
+      <div id="challenge-history-list" class="stack-sm">
+        {% for item in page.log %}
+        <div class="challenge-row">
+          <div>
+            <div class="font-semibold">{{ item.title }}</div>
+            <div class="text-xs text-muted">{{ item.label }}</div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 0.5rem;">
+            {% if item.category_slug %}
+            <span class="badge badge-cat-{{ item.category_slug }}">{{ item.category_name }}</span>
+            {% else %}
+            <span class="badge badge-neutral">General</span>
+            {% endif %}
+            <span{% if item.is_today %} id="challenge-log-today-status"{% endif %} class="badge {{ 'badge-success' if item.status == 'completed' else 'badge-neutral' }}">{{ 'Completed' if item.status == 'completed' else ('Pending' if item.status == 'pending' else 'Missed') }}</span>
+          </div>
+        </div>
+        {% else %}
+        <p class="text-sm text-muted">No challenges available yet.</p>
+        {% endfor %}
+      </div>
     </section>
   </div>
 {% endblock %}
 
 {% block scripts %}
-  <script src="{{ url_for('static', filename='js/sample-data.js') }}"></script>
   <script src="{{ url_for('static', filename='js/challenges.js') }}"></script>
 {% endblock %}
